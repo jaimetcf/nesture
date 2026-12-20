@@ -6,7 +6,11 @@ markdown_extensions:
   - pymdownx.highlight
   - pymdownx.inlinehilite
   - pymdownx.snippets
-  - pymdownx.superfences
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
 nav:
   - "index.md"
   - "Setup":
@@ -30,6 +34,7 @@ nav:
       - "user-guide/using-timers.md"
   - "Contributing":
       - "contributing/development-environment.md"
+      - "contributing/architecture.md"
       - "contributing/translation.md"
       - "contributing/pull-requests.md"
       - "contributing/gulp-command-reference.md"

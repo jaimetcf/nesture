@@ -1,0 +1,241 @@
+# Architecture
+
+This is a high level view of Baby Buddy: its main components, what each one does,
+and how information moves between them.
+
+Baby Buddy is a single [Django](https://www.djangoproject.com/) application. It
+renders its web pages on the server, exposes a REST API, and stores everything in
+one relational database. The only optional second process is the webhook delivery
+worker.
+
+## Diagram
+
+Solid arrows are the main flows. Dotted arrows are optional and depend on
+configuration.
+
+```mermaid
+flowchart TB
+    subgraph clients["Clients"]
+        browser["User's browser<br/>HTML pages and JavaScript"]
+        apps["API clients<br/>mobile apps, MCP server,<br/>Home Assistant, keypads"]
+    end
+
+    proxy["Reverse proxy or ingress<br/>(optional)"]
+
+    subgraph django["Baby Buddy (Django application)"]
+        static["Static file serving<br/>WhiteNoise"]
+        middleware["Request pipeline<br/>sessions, CSRF, login, lockout,<br/>language, time zone, access expiry"]
+        web["Web UI<br/>core, dashboard, reports,<br/>accounts"]
+        api["REST API<br/>/api/"]
+        admin["Admin and import/export<br/>/admin/"]
+        domain["Domain models<br/>validation, permissions, signals"]
+        queue["Webhook event recorder"]
+    end
+
+    worker["Webhook delivery worker<br/>manage.py deliver_webhooks"]
+    db[("Database<br/>SQLite, PostgreSQL, etc.")]
+    media[("Media storage<br/>local disk or S3")]
+    smtp["SMTP server"]
+    receiver["Webhook receivers"]
+
+    browser -- "page requests, form posts,<br/>session and CSRF cookies" --> proxy
+    apps -- "JSON requests with API token" --> proxy
+    proxy --> middleware
+    proxy -- "requests for CSS, JS, fonts, icons" --> static
+    static -- "static assets" --> browser
+
+    middleware --> web
+    middleware --> api
+    middleware --> admin
+
+    web -- "HTML, chart data, QR code" --> browser
+    api -- "JSON" --> apps
+    api -- "timer status JSON" --> browser
+    admin -- "HTML, exported files" --> browser
+
+    web <--> domain
+    api <--> domain
+    admin <--> domain
+    domain <-- "records, users, settings,<br/>sessions, cache" --> db
+    domain -- "record saved or deleted" --> queue
+    queue -- "pending events" --> db
+
+    web -- "uploaded photos" --> media
+    api -- "uploaded photos" --> media
+    media -. "photos and thumbnails<br/>(via web server or S3)" .-> browser
+
+    db -- "due events" --> worker
+    worker -. "signed POST: event type and record ID" .-> receiver
+    receiver -. "reads record details<br/>with its own token" .-> proxy
+    web -. "password reset email" .-> smtp
+```
+
+If there is no reverse proxy, clients connect to the application server
+(Gunicorn or uWSGI) directly.
+
+## Main information flows
+
+1. **Using the web pages.** The browser requests a page or posts a form. The
+   request passes through the middleware, a view reads or writes the database
+   through the models, and the server returns HTML.
+2. **Logging through the API.** A client sends JSON with an API token. A
+   serializer validates it, the model is saved, and JSON comes back.
+3. **Timers.** A running timer is a row in the database. The browser counts the
+   seconds itself and asks `GET /api/timers/<id>/` every 30 seconds, using its
+   session cookie, to pick up changes made elsewhere. When a timer is turned into
+   an entry (a feeding, for example), the entry is saved and the timer is deleted
+   in one transaction.
+4. **Dashboard.** Cards are rendered on the server. If the user has set a refresh
+   rate, the browser reloads the whole page on that interval.
+5. **Reports.** The server builds each chart with Plotly and embeds it in the
+   page. The browser draws it with Plotly.js.
+6. **Webhooks.** Saving or deleting a watched record queues one event per active
+   endpoint. The worker sends due events. A receiver that wants the details calls
+   the API.
+
+## Components
+
+### User's browser
+
+- **Does:** Displays the server-rendered, Bootstrap-based pages. JavaScript runs
+  the timer display, dashboard refresh, pull to refresh, tag editor, form submit
+  spinner and charts. It remembers whether advanced form fields are open in
+  `localStorage`.
+- **Inputs:** HTML, static assets, photos, timer JSON.
+- **Outputs:** Page requests, form posts with a CSRF token, session cookie,
+  uploaded photos.
+- **Code:** `*/templates/`, `*/static_src/`
+
+### API clients
+
+- **Does:** Programs that log or read data without the web pages, such as mobile
+  apps, the [MCP server](../mcp.md), Home Assistant integrations and hardware
+  keypads. They live outside this repository. A device can be paired by scanning
+  the [login QR code](../login-qr-code.md).
+- **Inputs:** JSON responses; the instance URL and API token.
+- **Outputs:** Authenticated JSON requests.
+
+### Reverse proxy or ingress (optional)
+
+- **Does:** Terminates HTTPS, forwards requests, and can serve uploaded media.
+  It can also authenticate users and pass their name in a header
+  (`REVERSE_PROXY_AUTH`), or act as Home Assistant ingress.
+- **Inputs:** Requests from clients.
+- **Outputs:** Forwarded requests with proxy headers; responses to clients.
+- **Code:** Not part of the application. See [Proxy configuration](../setup/proxy.md)
+  and `etc/nginx.conf` for an example.
+
+### Static file serving
+
+- **Does:** WhiteNoise serves compiled CSS, JavaScript, fonts and icons. Gulp
+  builds them from `static_src/` before deployment, and Django's `collectstatic`
+  gathers them into `static/`.
+- **Inputs:** Requests under `static/` and for root icon files.
+- **Outputs:** Compressed, cacheable files.
+- **Code:** `gulpfile.js`, `gulpfile.config.js`, `static/`
+
+### Request pipeline (middleware)
+
+- **Does:** Runs on requests to the application. It handles sessions, login,
+  CSRF, CORS, lockout after repeated failed logins (django-axes), each user's
+  language and time zone, access expiry, and Home Assistant paths.
+- **Inputs:** HTTP requests, cookies and headers.
+- **Outputs:** A request with a user, language and time zone attached, or a
+  rejection.
+- **Code:** `babybuddy/middleware.py`, `babybuddy/settings/base.py`
+
+### Web UI
+
+- **Does:** Serves the pages, split across four Django apps:
+
+  | App         | Responsibility                                                              |
+  | ----------- | --------------------------------------------------------------------------- |
+  | `core`      | Lists and forms for children, entries, measurements, tags, timers; timeline |
+  | `dashboard` | Per-child summary cards                                                     |
+  | `reports`   | Charts of trends and patterns, including growth percentiles                 |
+  | `babybuddy` | Login, password reset, users, per-user settings, site settings, QR code     |
+
+- **Inputs:** Authenticated requests and form data.
+- **Outputs:** HTML pages, redirects, saved records.
+
+### REST API
+
+- **Does:** Django REST framework endpoints under `/api/` for children, entries,
+  measurements, timers, tags, caregivers, webhook endpoints, app data, the
+  current profile and the OpenAPI schema. It supports filtering, ordering and
+  pagination, and checks Django model permissions.
+- **Inputs:** JSON or form data, with a token or a logged in session.
+- **Outputs:** JSON and HTTP status codes.
+- **Code:** `api/`. See the [API documentation](../api.md).
+
+### Admin and import/export
+
+- **Does:** Django's admin area, with django-import-export for bulk import and
+  export of records.
+- **Inputs:** Staff actions and imported files.
+- **Outputs:** Changed records and exported files.
+- **Code:** `core/admin.py`, `webhooks/admin.py`. See
+  [Import and export](../import-export.md).
+
+### Domain models
+
+- **Does:** The shared core used by the web UI, API and admin. It defines
+  `Child`, the activity and measurement records, `Timer`, `Tag` and `AppData`,
+  and holds the rules, such as no future times and no overlapping sleep or
+  feeding periods. It calculates durations and the nap flag on save.
+- **Inputs:** Data from forms, serializers and imports.
+- **Outputs:** Validation errors, database rows, save and delete signals.
+- **Code:** `core/models.py`, `babybuddy/models.py`
+
+### Webhook event recorder
+
+- **Does:** Listens for save and delete signals and queues an event for each
+  active endpoint. A failure here does not stop the record from being saved.
+  `QuerySet.update()` sends no signal, so it queues nothing.
+- **Inputs:** Model signals.
+- **Outputs:** Rows in the event queue table.
+- **Code:** `webhooks/signals.py`, `webhooks/models.py`
+
+### Webhook delivery worker
+
+- **Does:** Sends queued events, signed with HMAC-SHA256. It makes up to five
+  attempts with a growing delay. It does not run on its own: schedule it, or
+  keep it running with `--every`. See [Webhooks](../configuration/webhooks.md).
+- **Inputs:** Due events and endpoint URLs and secrets from the database.
+- **Outputs:** HTTP POST requests naming the event type and record ID, with no
+  record contents; delivery status in the database.
+- **Code:** `webhooks/delivery.py`,
+  `webhooks/management/commands/deliver_webhooks.py`
+
+### Database
+
+- **Does:** Stores records, users, permissions, API tokens, user and site
+  settings, sessions, the cache, the webhook queue and growth percentile tables.
+  SQLite is the default.
+- **Inputs:** Queries from the application and the worker.
+- **Outputs:** Stored data.
+- **Configuration:** [Database](../configuration/database.md)
+
+### Media storage
+
+- **Does:** Holds uploaded child photos and note images, on local disk or in
+  S3-compatible storage. Thumbnails are generated with django-imagekit. Django
+  serves local media itself only when `DEBUG` is on; otherwise the web server or
+  storage service must serve it.
+- **Inputs:** Uploaded images.
+- **Outputs:** Image files and thumbnails.
+- **Configuration:** [Storage](../configuration/storage.md)
+
+### SMTP server (optional)
+
+- **Does:** Delivers password reset email. Without `EMAIL_HOST`, messages are
+  printed to the console.
+- **Inputs:** Email from the application.
+- **Outputs:** Email to the user.
+- **Configuration:** [Email](../configuration/email.md)
+
+### Webhook receivers (optional)
+
+- **Does:** External applications that react to changes.
+- **Inputs:** Signed event notifications.
+- **Outputs:** An HTTP success status, and any API requests for details.
