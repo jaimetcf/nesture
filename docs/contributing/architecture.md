@@ -89,9 +89,21 @@ If there is no reverse proxy, clients connect to the application server
    rate, the browser reloads the whole page on that interval.
 5. **Reports.** The server builds each chart with Plotly and embeds it in the
    page. The browser draws it with Plotly.js.
-6. **Webhooks.** Saving or deleting a watched record queues one event per active
-   endpoint. The worker sends due events. A receiver that wants the details calls
-   the API.
+6. **Webhooks:** They let other applications react to changes, such as a
+   logged feeding, without repeatedly asking the API. The feature is optional. It
+   has three parts:
+
+   - The **event recorder** only writes to the database, so saving a record does
+     not wait on an external system. Saving or deleting a watched record queues one event per active
+     endpoint.
+   - The **delivery worker** sends events separately from the web application, so
+     a slow or offline receiver can be retried without affecting it.
+   - The **receivers** are your own applications, which decide what to do with
+     each event.
+
+   Requests are signed, so a receiver that checks the signature can reject forged
+   ones. They carry no record contents, so a receiver must read details through
+   the API, where normal permissions apply.
 
 ## Components
 
@@ -120,6 +132,20 @@ If there is no reverse proxy, clients connect to the application server
 - **Does:** Terminates HTTPS, forwards requests, and can serve uploaded media.
   It can also authenticate users and pass their name in a header
   (`REVERSE_PROXY_AUTH`), or act as Home Assistant ingress.
+- **Why a Reverse proxy:**
+  - **HTTPS:** It holds the certificate and encrypts passwords, session cookies
+    and API tokens in transit.
+  - **Uploaded media:** With `DEBUG` off, Django does not serve local media, so
+    a web server such as this one must. CSS and JavaScript do not depend on it.
+  - **External login:** An authentication proxy can sign users in. With
+    `REVERSE_PROXY_AUTH`, clients must not be able to reach the application
+    server directly, or they could forge the user header.
+  - **Home Assistant:** Ingress opens Baby Buddy inside its interface.
+  - **Operations:** Depending on its configuration, it can share one address
+    between applications, buffer slow clients and limit request size or rate.
+
+  It is not needed for local development or a quick trial on your own machine.
+
 - **Inputs:** Requests from clients.
 - **Outputs:** Forwarded requests with proxy headers; responses to clients.
 - **Code:** Not part of the application. See [Proxy configuration](../setup/proxy.md)

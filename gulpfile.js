@@ -15,6 +15,8 @@ import sassGlob from "gulp-sass-glob";
 const es = child_process.execSync;
 const sass = gulpSass(dartSass);
 const spawn = child_process.spawn;
+// Run through Node: Windows cannot spawn the "npx" shell script directly.
+const PRETTIER = "node_modules/prettier/bin/prettier.cjs";
 
 /**
  * Spawns a command for pipenv.
@@ -171,7 +173,7 @@ function format() {
   return all(
     _runInPipenv(["black", "."]),
     _runInPipenv(["djlint", "--reformat", "."]),
-    _runCommand("npx", ["prettier", ".", "--write"]),
+    _runCommand(process.execPath, [PRETTIER, ".", "--write"]),
   );
 }
 
@@ -182,7 +184,7 @@ function lint() {
   return all(
     _runInPipenv(["black", ".", "--check", "--diff", "--color"]),
     _runInPipenv(["djlint", "--check", "."]),
-    _runCommand("npx", ["prettier", ".", "--check"]),
+    _runCommand(process.execPath, [PRETTIER, ".", "--check"]),
     gulp.src(config.watchConfig.stylesGlob).pipe(
       gStylelintEsm({
         reporters: [{ formatter: "string", console: true }],

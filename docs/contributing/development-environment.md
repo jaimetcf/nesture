@@ -1,33 +1,31 @@
 # Development environment
 
-## [Dev Container](https://containers.dev/)
-
-1. Add Dev Container support to your preferred IDE: https://containers.dev/supporting
-2. Clone the Baby Buddy repo
-3. Open the cloned repo in the dev container
-
-Run `gulp` to start the Baby Buddy development server.
-
-### Debugging in VSCode
-
-To debug in devenv + vscode/codespaces:
-
-1. Copy `.vscode/launch.template.json` as `.vscode/launch.json` file like this:
-2. Click Run -> Start Debugging (F5) and set your breakpoints in the python as desired
-
-## Alternative: Manual
-
-### Requirements
+## Requirements
 
 - Python 3.10+, pip, pipenv
-- NodeJS 24.x and NPM 11.x (NVM recommended)
+  - On Windows, install Python first. The `python` command may only open the
+    Microsoft Store.
+- NVM, used to install NodeJS 24.x (LTS) and NPM 11.x
 - Gulp
 - Possibly `libpq-dev`
   - This is necessary if `psycopg2` can't find an appropriate prebuilt binary.
 
-### Installation
+<br>
+
+## Installation
 
 1. Install pipenv per [Pipenv installation](https://pipenv.pypa.io/en/latest/installation.html)
+
+   For example:
+
+   ```shell
+   python -m pip install --user pipenv
+   ```
+
+   On Windows, this may install `pipenv` in a folder that is not on `PATH`. If
+   the `pipenv` command is not found, add
+   `%APPDATA%\Python\Python3XX\Scripts` (matching your Python version) to your
+   `PATH` and open a new terminal.
 
 2. Install required Python packages, including dev packages
 
@@ -37,7 +35,18 @@ To debug in devenv + vscode/codespaces:
 
    If this fails, install `libpq-dev` (e.g. `sudo apt install libpq-dev`) and try again.
 
-3. Installed Node 24.x (if necessary)
+3. Install NVM, then use it to install Node 24.x. To install NVM:
+
+   - **Linux and macOS:** follow the
+     [nvm instructions](https://github.com/nvm-sh/nvm#installing-and-updating).
+   - **Windows:** uninstall any existing Node.js, then install
+     [NVM for Windows](https://github.com/coreybutler/nvm-windows):
+
+     ```powershell
+     winget install --id CoreyButler.NVMforWindows -e
+     ```
+
+   Open a new terminal, then run:
 
    ```shell
    nvm install 24
@@ -46,7 +55,7 @@ To debug in devenv + vscode/codespaces:
 4. Activate Node 24.x
 
    ```shell
-   nvm use
+   nvm use 24
    ```
 
 5. Install Gulp CLI
@@ -64,20 +73,30 @@ To debug in devenv + vscode/codespaces:
 7. Set, at least, the `DJANGO_SETTINGS_MODULE` environment variable
 
    ```shell
+   # Linux and macOS
    export DJANGO_SETTINGS_MODULE=babybuddy.settings.development
    ```
 
-   This process will differ based on the host OS. The above example is for
-   Linux-based systems. See [Configuration](../configuration/intro.md) for other
-   settings and methods for defining them.
+   ```powershell
+   # Windows PowerShell
+   $env:DJANGO_SETTINGS_MODULE = "babybuddy.settings.development"
+   ```
 
-8. Migrate the database
+   These commands set the variable for the current terminal only. See
+   [Configuration](../configuration/intro.md) for other settings and methods for
+   defining them.
+
+<br>
+
+## How to run Nesture
+
+1. Migrate the database
 
    ```shell
    gulp migrate
    ```
 
-9. Build assets and run the server
+2. Build assets and run the server
 
    ```shell
    gulp
@@ -88,3 +107,50 @@ To debug in devenv + vscode/codespaces:
 
 Open [http://127.0.0.1:8000](http://127.0.0.1:8000) and log in with the default
 username and password (`admin`/`admin`).
+
+<br>
+
+## How to test Nesture
+
+Complete the steps in [Installation](#installation) first.
+
+1. Run all tests
+
+   ```shell
+   gulp test
+   ```
+
+2. To run only some tests, name an app, module, class or method
+
+   ```shell
+   pipenv run python manage.py test core.tests.tests_models --settings=babybuddy.settings.test
+   ```
+
+3. Check formatting and code style
+
+   ```shell
+   gulp lint
+   ```
+
+   If this reports formatting problems, `gulp format` can fix most of them.
+
+4. Optionally, run the tests with coverage, then view the report
+
+   ```shell
+   gulp coverage
+   pipenv run coverage report
+   ```
+
+   `gulp coverage` runs the tests and records which lines of code they execute.
+   The report from the second command ends with a `TOTAL` percentage. This is the
+   share of code lines that ran during the tests, not the share of tests that
+   passed.
+
+<br>
+
+## Debugging
+
+To debug in VSCode:
+
+1. Copy `.vscode/launch.template.json` to `.vscode/launch.json`
+2. Click Run -> Start Debugging (F5) and set your breakpoints in the python as desired
