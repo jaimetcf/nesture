@@ -5,6 +5,8 @@ import os
 import tablib
 
 from django.core.management import call_command
+from django.core.management.color import no_style
+from django.db import connection
 from django.test import TestCase
 
 from core import admin, models
@@ -18,6 +20,12 @@ class ImportTestCase(TestCase):
     def setUp(self):
         call_command("migrate", verbosity=0)
         # The data to be imported uses 2020-02-10 as a basis and Child ID 1.
+        # Postgres sequences are not rolled back between tests, so restart this one.
+        with connection.cursor() as cursor:
+            for sql in connection.ops.sequence_reset_by_name_sql(
+                no_style(), [{"table": models.Child._meta.db_table, "column": "id"}]
+            ):
+                cursor.execute(sql)
         birth_date = datetime.date(year=2020, month=2, day=10)
         models.Child.objects.create(
             first_name="Child", last_name="One", birth_date=birth_date

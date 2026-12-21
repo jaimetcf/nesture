@@ -8,14 +8,8 @@ SECRET_KEY = ""
 ALLOWED_HOSTS = [""]
 
 # Database
-# https://docs.djangoproject.com/en/5.0/ref/settings/#databases
-
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": os.path.join(BASE_DIR, "../data/db.sqlite3"),
-    }
-}
+# Set the DATABASE_URL environment variable to your PostgreSQL connection
+# string. See docs/configuration/database.md.
 
 # Media files
 # https://docs.djangoproject.com/en/5.0/topics/files/

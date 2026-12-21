@@ -33,7 +33,7 @@ flowchart TB
     end
 
     worker["Webhook delivery worker<br/>manage.py deliver_webhooks"]
-    db[("Database<br/>SQLite, PostgreSQL, etc.")]
+    db[("Database<br/>PostgreSQL")]
     media[("Media storage<br/>local disk or S3")]
     smtp["SMTP server"]
     receiver["Webhook receivers"]
@@ -237,7 +237,7 @@ If there is no reverse proxy, clients connect to the application server
 
 - **Does:** Stores records, users, permissions, API tokens, user and site
   settings, sessions, the cache, the webhook queue and growth percentile tables.
-  SQLite is the default.
+  It is PostgreSQL: in Docker for development, on Neon in production.
 - **Inputs:** Queries from the application and the worker.
 - **Outputs:** Stored data.
 - **Configuration:** [Database](../configuration/database.md)

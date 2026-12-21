@@ -143,7 +143,7 @@ requirements are Python, a web server, an application server, and a database.
 ### Example deployment
 
 _This example assumes a 1 GB VPS instance with Ubuntu 24.04._ It uses Python 3.12,
-nginx, uwsgi and sqlite. It should be sufficient for a few users (e.g., two parents
+nginx, uwsgi and PostgreSQL. It should be sufficient for a few users (e.g., two parents
 and any number of children).
 
 1. Install system packages
@@ -195,6 +195,13 @@ and any number of children).
    editor nesture/settings/production.py
    ```
 
+   Create a PostgreSQL database, and add its connection string to a `.env` file
+   in the application folder:
+
+   ```shell
+   DATABASE_URL=postgres://USER:PASSWORD@localhost:5432/nesture
+   ```
+
 8. Initiate the application
 
    ```shell
@@ -202,11 +209,10 @@ and any number of children).
    python manage.py migrate
    ```
 
-9. Set appropriate permissions on the database and data folder
+9. Set appropriate permissions on the data folder
 
    ```shell
    sudo chown -R www-data:www-data /var/www/nesture/data
-   sudo chmod 640 /var/www/nesture/data/db.sqlite3
    sudo chmod 750 /var/www/nesture/data
    ```
 

@@ -1,4 +1,3 @@
-import json
 import os
 import dj_database_url
 
@@ -111,26 +110,13 @@ TEMPLATES = [
 # Database
 # https://docs.djangoproject.com/en/5.0/ref/settings/#databases
 
-if os.getenv("DATABASE_URL"):
-    DATABASES = {"default": dj_database_url.config()}
-else:
-    config = {
-        "ENGINE": os.getenv("DB_ENGINE") or "django.db.backends.sqlite3",
-        "NAME": os.getenv("DB_NAME") or os.path.join(BASE_DIR, "data/db.sqlite3"),
-    }
-    if os.getenv("DB_USER"):
-        config["USER"] = os.getenv("DB_USER")
-    if os.environ.get("DB_PASSWORD") or os.environ.get("POSTGRES_PASSWORD"):
-        config["PASSWORD"] = os.environ.get("DB_PASSWORD") or os.environ.get(
-            "POSTGRES_PASSWORD"
-        )
-    if os.getenv("DB_HOST"):
-        config["HOST"] = os.getenv("DB_HOST")
-    if os.getenv("DB_PORT"):
-        config["PORT"] = os.getenv("DB_PORT")
-    if os.getenv("DB_OPTIONS"):
-        config["OPTIONS"] = json.loads(os.getenv("DB_OPTIONS", "{}"))
-    DATABASES = {"default": config}
+# The default matches the Postgres service in docker-compose.yml.
+
+DATABASES = {
+    "default": dj_database_url.config(
+        default="postgres://nesture:nesture@127.0.0.1:5432/nesture"
+    )
+}
 
 
 # Cache
