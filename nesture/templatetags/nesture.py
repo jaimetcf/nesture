@@ -61,9 +61,9 @@ def get_current_locale():
     return to_locale(get_language())
 
 
-@register.simple_tag()
-def get_child_count():
-    return Child.count()
+@register.simple_tag(takes_context=True)
+def get_child_count(context):
+    return Child.count(getattr(context.get("request"), "household", None))
 
 
 @register.simple_tag()

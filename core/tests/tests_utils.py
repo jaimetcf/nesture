@@ -5,11 +5,14 @@ from django.test import TestCase
 from django.utils import timezone
 
 from core import models, utils
+from nesture.tests.utils import default_household, join
 
 
 class UtilsTestCase(TestCase):
     def test_annotate_previous_orders_ties_by_primary_key(self):
-        child = models.Child.objects.create(first_name="Alice", birth_date="2024-01-01")
+        child = models.Child.objects.create(
+            household=default_household(), first_name="Alice", birth_date="2024-01-01"
+        )
         now = timezone.now()
 
         def change(time):

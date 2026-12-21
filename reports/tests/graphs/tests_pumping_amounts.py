@@ -6,6 +6,7 @@ from django.utils import timezone
 
 from core import models
 from reports.graphs import pumping_amounts
+from nesture.tests.utils import default_household
 
 
 class PumpingAmountsTestCase(TestCase):
@@ -18,7 +19,7 @@ class PumpingAmountsTestCase(TestCase):
         timezone.activate(self.original_tz)
 
     def test_pumping_amounts(self):
-        c = models.Child(birth_date=dt.datetime.now())
+        c = models.Child(household=default_household(), birth_date=dt.datetime.now())
         c.save()
 
         models.Pumping.objects.create(

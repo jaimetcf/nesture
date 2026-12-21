@@ -21,6 +21,7 @@ from django.http import (
 from django.urls.base import set_script_prefix, get_script_prefix
 
 from .models import access_expired
+from .tenancy import SESSION_KEY, resolve_membership
 
 
 class UserLanguageMiddleware:
@@ -258,4 +259,38 @@ class AccessExpiry:
         if user is not None and user.is_authenticated and access_expired(user):
             logout(request)
             messages.error(request, _("Your access has expired."))
+        return None
+
+
+class ActiveHousehold:
+    """
+    Decides which household a request is about and puts it on the request:
+    ``request.membership`` (the user's role there) and ``request.household``.
+
+    The household comes from the session, set when the user switches household,
+    and falls back to the user's first one. It is only ever one the user is a
+    member of, whatever the session says. Requests authenticated later, by an
+    API token, are handled in `api.permissions`.
+
+    This runs as a view hook, like `AccessExpiry`, so it sees users that
+    `CustomRemoteUser` authenticated.
+    """
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        request.membership = None
+        request.household = None
+        return self.get_response(request)
+
+    def process_view(self, request, view_func, view_args, view_kwargs):
+        user = getattr(request, "user", None)
+        if user is None or not user.is_authenticated:
+            return None
+        session = getattr(request, "session", None)
+        requested = session.get(SESSION_KEY) if session is not None else None
+        membership = resolve_membership(user, requested)
+        request.membership = membership
+        request.household = membership.household if membership else None
         return None

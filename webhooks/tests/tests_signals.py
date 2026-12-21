@@ -9,16 +9,23 @@ from core import models
 
 from webhooks import signals
 from webhooks.models import WebhookEndpoint, WebhookEvent
+from nesture.tests.utils import default_household, join
 
 
 class WebhookSignalTestCase(TestCase):
     def setUp(self):
         call_command("migrate", verbosity=0)
         self.endpoint = WebhookEndpoint.objects.create(
-            name="Home", url="http://home.test/hook", secret="secret"
+            household=default_household(),
+            name="Home",
+            url="http://home.test/hook",
+            secret="secret",
         )
         self.child = models.Child.objects.create(
-            first_name="First", last_name="Last", birth_date=timezone.localdate()
+            household=default_household(),
+            first_name="First",
+            last_name="Last",
+            birth_date=timezone.localdate(),
         )
         self.event_count = WebhookEvent.objects.count()
 
@@ -159,7 +166,10 @@ class WebhookSignalTestCase(TestCase):
 
     def test_saving_an_event_is_not_an_event(self):
         WebhookEndpoint.objects.create(
-            name="Second", url="http://second.test/hook", secret="secret"
+            household=default_household(),
+            name="Second",
+            url="http://second.test/hook",
+            secret="secret",
         )
         before = WebhookEvent.objects.count()
         WebhookEvent.objects.create(
@@ -182,7 +192,10 @@ class WebhookSignalTestCase(TestCase):
 
     def test_every_active_endpoint_gets_its_own_event(self):
         WebhookEndpoint.objects.create(
-            name="Second", url="http://second.test/hook", secret="secret"
+            household=default_household(),
+            name="Second",
+            url="http://second.test/hook",
+            secret="secret",
         )
         models.Feeding.objects.create(
             child=self.child,
@@ -210,13 +223,13 @@ class WebhookSignalTestCase(TestCase):
     def test_a_recording_failure_does_not_break_a_save(self):
         # A webhook is a notification about the entry. If it cannot be queued,
         # the parent must still get the entry.
-        original = WebhookEndpoint.objects.filter
+        original = WebhookEndpoint.objects.for_household
 
         def broken(*args, **kwargs):
             raise RuntimeError("no")
 
-        WebhookEndpoint.objects.filter = broken
-        self.addCleanup(setattr, WebhookEndpoint.objects, "filter", original)
+        WebhookEndpoint.objects.for_household = broken
+        self.addCleanup(setattr, WebhookEndpoint.objects, "for_household", original)
         with self.assertLogs("webhooks.signals", level="ERROR"):
             feeding = models.Feeding.objects.create(
                 child=self.child,
@@ -231,14 +244,14 @@ class WebhookSignalTestCase(TestCase):
         # On PostgreSQL a failed statement aborts the transaction it ran in.
         # Catching the error is not enough: without a savepoint of its own the
         # caller's transaction is left broken and its save rolls back.
-        original = WebhookEndpoint.objects.filter
+        original = WebhookEndpoint.objects.for_household
 
         def broken(*args, **kwargs):
             transaction.set_rollback(True)
             raise DatabaseError("no")
 
-        WebhookEndpoint.objects.filter = broken
-        self.addCleanup(setattr, WebhookEndpoint.objects, "filter", original)
+        WebhookEndpoint.objects.for_household = broken
+        self.addCleanup(setattr, WebhookEndpoint.objects, "for_household", original)
         with self.assertLogs("webhooks.signals", level="ERROR"):
             with transaction.atomic():
                 models.Feeding.objects.create(

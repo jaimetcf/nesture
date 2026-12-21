@@ -9,6 +9,7 @@ from django.test import Client as HttpClient, override_settings, TestCase
 from django.utils import timezone
 
 from faker import Faker
+from nesture.tests.utils import default_household, join
 
 
 class FormsTestCase(TestCase):
@@ -29,6 +30,7 @@ class FormsTestCase(TestCase):
         cls.user = get_user_model().objects.create_user(
             is_superuser=True, **cls.credentials
         )
+        join(cls.user)
 
         cls.user_template = {
             "username": "username",

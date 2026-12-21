@@ -11,6 +11,7 @@ from django.utils import timezone
 from faker import Faker
 
 from core import models
+from nesture.models import Household
 
 
 class Command(BaseCommand):
@@ -20,6 +21,7 @@ class Command(BaseCommand):
         super(Command, self).__init__(*args, **kwargs)
         self.faker = Faker()
         self.child = None
+        self.household = None
         self.weight = None
         self.tags = []
         self.time = None
@@ -33,6 +35,15 @@ class Command(BaseCommand):
             help="The number of fake children to create.",
         )
         parser.add_argument(
+            "--household",
+            dest="household",
+            default=None,
+            help=(
+                "Name of the household to add the data to. It is created if it "
+                "does not exist. Default: the first household, or a new one."
+            ),
+        )
+        parser.add_argument(
             "--days",
             dest="days",
             default=31,
@@ -44,10 +55,18 @@ class Command(BaseCommand):
         children = int(kwargs["children"]) or 1
         days = int(kwargs["days"]) or 31
 
+        name = kwargs.get("household")
+        if name:
+            self.household, _ = Household.objects.get_or_create(name=name)
+        else:
+            self.household = Household.objects.first() or Household.objects.create(
+                name="Fake household"
+            )
+
         for i in range(0, 10):
             text = self.faker.password(randint(4, 10))
             try:
-                tag = models.Tag.objects.create(name=text)
+                tag = models.Tag.objects.create(name=text, household=self.household)
                 tag.save()
                 self.tags.append(tag)
             except IntegrityError:
@@ -56,6 +75,7 @@ class Command(BaseCommand):
         birth_date = timezone.localtime() - timedelta(days=days)
         for i in range(0, children):
             self.child = models.Child.objects.create(
+                household=self.household,
                 first_name=self.faker.first_name(),
                 last_name=self.faker.last_name(),
                 birth_date=birth_date,

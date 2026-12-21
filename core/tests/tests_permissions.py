@@ -5,6 +5,7 @@ from django.core.management import call_command
 from django.test import Client as HttpClient
 from django.test import TestCase
 from django.urls import reverse
+from nesture.tests.utils import default_household, join
 
 
 class PermissionCodenameTestCase(TestCase):
@@ -31,6 +32,7 @@ class PermissionCodenameTestCase(TestCase):
             password="password",
             is_active=True,
         )
+        join(user)
         user.user_permissions.set(
             Permission.objects.filter(
                 content_type__app_label="core", codename__in=codenames

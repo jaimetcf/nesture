@@ -5,6 +5,7 @@ from django.utils import timezone, formats
 
 from core.models import Child, Timer
 from core.templatetags import bootstrap, datetime, duration, timers
+from nesture.tests.utils import default_household, join
 
 
 class MockUserRequest:
@@ -133,15 +134,21 @@ class TemplateTagsTestCase(TestCase):
 
     def test_instance_add_url(self):
         child = Child.objects.create(
-            first_name="Test", last_name="Child", birth_date=timezone.localdate()
+            household=default_household(),
+            first_name="Test",
+            last_name="Child",
+            birth_date=timezone.localdate(),
         )
         user = get_user_model().objects.create_user(username="timer")
-        timer = Timer.objects.create(user=user)
+        join(user)
+        timer = Timer.objects.create(household=default_household(), user=user)
 
         url = timers.instance_add_url({"timer": timer}, "core:sleep-add")
         self.assertEqual(url, "/sleep/add/?timer={}".format(timer.id))
 
-        timer = Timer.objects.create(user=user, child=child)
+        timer = Timer.objects.create(
+            household=default_household(), user=user, child=child
+        )
         url = timers.instance_add_url({"timer": timer}, "core:sleep-add")
         self.assertEqual(
             url, "/sleep/add/?timer={}&child={}".format(timer.id, child.slug)

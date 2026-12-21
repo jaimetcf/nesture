@@ -15,8 +15,9 @@ def timer_nav(context):
     :returns: a dictionary with timers data.
     """
     request = context["request"] or None
-    timers = Timer.objects.filter()
-    children = Child.objects.all()
+    household = getattr(request, "household", None)
+    timers = Timer.objects.for_household(household)
+    children = Child.objects.for_household(household)
     perms = context["perms"] or None
     # The 'next' parameter is currently not used.
     return {
@@ -29,7 +30,8 @@ def timer_nav(context):
 
 @register.inclusion_tag("core/quick_timer_nav.html", takes_context=True)
 def quick_timer_nav(context):
-    children = Child.objects.all()
+    household = getattr(context["request"], "household", None)
+    children = Child.objects.for_household(household)
     perms = context["perms"] or None
     return {"children": children, "perms": perms}
 

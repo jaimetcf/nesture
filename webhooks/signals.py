@@ -1,12 +1,14 @@
 # -*- coding: utf-8 -*-
 import logging
 
+from django.core.exceptions import ObjectDoesNotExist
 from django.db import transaction
 from django.db.models.signals import post_delete, post_save
 from django.dispatch import receiver
 
 from core import models as core_models
 
+from nesture.tenancy import household_of
 from webhooks.models import WebhookEndpoint, WebhookEvent
 
 logger = logging.getLogger(__name__)
@@ -47,12 +49,23 @@ def record_event(instance, verb):
     :param verb: one of "created", "updated" or "deleted"
     """
     event_type = "{}.{}".format(instance.model_name, verb)
+    # A change is only announced to the endpoints of the household it happened
+    # in. If that cannot be worked out (a child row already gone during a
+    # cascading delete, say) nothing is sent, never everything.
+    try:
+        household = household_of(instance)
+    except ObjectDoesNotExist:
+        household = None
+    if household is None:
+        return
     # The lookup is guarded as well, in its own savepoint for the same reason:
     # not being able to read the endpoints must not reach the caller any more
     # than failing to write an event does.
     try:
         with transaction.atomic():
-            endpoints = list(WebhookEndpoint.objects.filter(active=True))
+            endpoints = list(
+                WebhookEndpoint.objects.for_household(household).filter(active=True)
+            )
     except Exception:
         logger.exception("Could not look up webhook endpoints for %s.", event_type)
         return

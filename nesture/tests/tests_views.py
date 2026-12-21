@@ -11,6 +11,7 @@ from django.core.management import call_command
 from faker import Faker
 
 from nesture.views import UserUnlock
+from nesture.tests.utils import default_household, join
 
 
 class ViewsTestCase(TestCase):
@@ -30,6 +31,7 @@ class ViewsTestCase(TestCase):
         cls.user = get_user_model().objects.create_user(
             is_superuser=True, email="admin@admin.admin", **cls.credentials
         )
+        join(cls.user)
 
         cls.c.login(**cls.credentials)
 

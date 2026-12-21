@@ -2,10 +2,9 @@ from django.db import migrations, models
 
 
 def set_napping(apps, schema_editor):
-    # The model must be imported to ensure its overridden `save` method is run.
-    from core import models
-
-    for sleep in models.Sleep.objects.all():
+    # Never run (superseded by 0028, see below); uses the historical model.
+    Sleep = apps.get_model("core", "Sleep")
+    for sleep in Sleep.objects.all():
         sleep.save()
 
 

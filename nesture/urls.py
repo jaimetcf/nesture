@@ -1,5 +1,4 @@
 # -*- coding: utf-8 -*-
-from django.conf.urls.static import static
 from django.conf import settings
 from django.contrib import admin
 from django.contrib.auth import views as auth_views
@@ -44,7 +43,8 @@ app_patterns = [
     path("user/password/", views.UserPassword.as_view(), name="user-password"),
     path("user/settings/", views.UserSettings.as_view(), name="user-settings"),
     path("user/add-device/", views.UserAddDevice.as_view(), name="user-add-device"),
-    path("settings/", include("dbsettings.urls")),
+    path("household/switch/", views.HouseholdSwitch.as_view(), name="household-switch"),
+    path("settings/", views.HouseholdSettings.as_view(), name="household-settings"),
 ]
 
 urlpatterns = [
@@ -57,5 +57,12 @@ urlpatterns = [
     path("", include("reports.urls", namespace="reports")),
 ]
 
-if settings.DEBUG:  # pragma: no cover
-    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+# Uploaded files are served through a view that checks the household, in
+# development as well as production, instead of straight from MEDIA_ROOT.
+urlpatterns += [
+    path(
+        settings.MEDIA_URL.lstrip("/") + "<path:path>",
+        views.ProtectedMedia.as_view(),
+        name="media",
+    ),
+]

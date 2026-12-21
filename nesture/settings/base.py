@@ -48,6 +48,8 @@ INSTALLED_APPS = [
     "storages",
     "import_export",
     "qr_code",
+    # No longer used for settings (they are per household now), but an old
+    # core migration depends on it.
     "dbsettings",
     "django.contrib.admin",
     "django.contrib.auth",
@@ -76,6 +78,7 @@ MIDDLEWARE = [
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "nesture.middleware.AccessExpiry",
+    "nesture.middleware.ActiveHousehold",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "axes.middleware.AxesMiddleware",
 ]
@@ -101,6 +104,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "nesture.context_processors.household",
             ],
         },
     },

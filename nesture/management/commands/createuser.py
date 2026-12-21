@@ -21,6 +21,8 @@ from django.db import DEFAULT_DB_ALIAS
 from django.utils.functional import cached_property
 from django.utils.text import capfirst
 
+from nesture.models import Household, Membership
+
 
 class NotRunningInTTYException(Exception):
     pass
@@ -71,6 +73,17 @@ class Command(BaseCommand):
             ),
         )
         parser.add_argument(
+            "--household",
+            dest="household",
+            default=None,
+            help=(
+                "Name of the household the user joins. It is created if it does "
+                "not exist yet. Left out, the user joins the only household "
+                "there is; with several, a read-only or caregiver user must "
+                "name one, and any other user gets a household of their own."
+            ),
+        )
+        parser.add_argument(
             "--is-staff",
             dest="is_staff",
             action="store_true",
@@ -93,6 +106,15 @@ class Command(BaseCommand):
             raise CommandError(
                 "A user cannot be both staff and caregiver. "
                 "Choose one of --is-staff or --caregiver."
+            )
+
+        household_name = options.get("household")
+        if not household_name and Household.objects.count() == 1:
+            household_name = Household.objects.get().name
+        if (is_read_only or is_caregiver) and not household_name:
+            raise CommandError(
+                "A read-only or caregiver user needs a household. "
+                "Use --household to name it."
             )
 
         user_data = {}
@@ -155,6 +177,17 @@ class Command(BaseCommand):
             else:
                 user.is_superuser = True
                 user.save()
+
+            if is_read_only:
+                role = Membership.READ_ONLY
+            elif is_caregiver:
+                role = Membership.CAREGIVER
+            else:
+                role = Membership.OWNER
+            household, _ = Household.objects.get_or_create(
+                name=household_name or f"{username}'s household"
+            )
+            Membership.objects.create(user=user, household=household, role=role)
 
             if options.get("verbosity") > 0:
                 self.stdout.write(f"User {username} created successfully.")

@@ -6,6 +6,8 @@ from rest_framework.authtoken.models import Token
 from rest_framework.test import APITestCase
 
 from core import models
+from nesture.models import Membership
+from nesture.tests.utils import default_household, join
 
 
 class CaregiverAccessTestCase(APITestCase):
@@ -13,6 +15,7 @@ class CaregiverAccessTestCase(APITestCase):
 
     def setUp(self):
         self.user = get_user_model().objects.create_user("caregiver-access")
+        join(self.user, role=Membership.CAREGIVER)
         self.user.groups.add(
             Group.objects.get(name=settings.NESTURE["CAREGIVER_GROUP_NAME"])
         )
@@ -122,8 +125,8 @@ class CaregiverAccessTestCase(APITestCase):
         ):
             with self.subTest(path=path):
                 self.assertEqual(self.client.get(path).status_code, 403)
-        for path in ("/settings/", "/admin/"):
-            with self.subTest(path=path):
-                response = self.client.get(path)
-                self.assertEqual(response.status_code, 302)
-                self.assertIn("login", response.url)
+        # Household settings are for the owner only; the admin area for staff.
+        self.assertEqual(self.client.get("/settings/").status_code, 403)
+        response = self.client.get("/admin/")
+        self.assertEqual(response.status_code, 302)
+        self.assertIn("login", response.url)

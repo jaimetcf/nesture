@@ -17,6 +17,7 @@ from core import models
 
 from webhooks import delivery
 from webhooks.models import WebhookEndpoint, WebhookEvent
+from nesture.tests.utils import default_household, join
 
 
 class RecordingServerTestCase(TestCase):
@@ -64,6 +65,7 @@ class RecordingServerTestCase(TestCase):
         self.addCleanup(self.server.server_close)
         self.addCleanup(self.server.shutdown)
         self.endpoint = WebhookEndpoint.objects.create(
+            household=default_household(),
             name="Home",
             url="http://127.0.0.1:{}/hook".format(self.server.server_address[1]),
             secret="the secret of this endpoint",
@@ -119,6 +121,7 @@ class RecordingServerTestCase(TestCase):
         # Two endpoints on one URL must not be interchangeable: a signature
         # that is good for one has to be worthless for the other.
         other = WebhookEndpoint.objects.create(
+            household=default_household(),
             name="Other",
             url=self.endpoint.url,
             secret="a different secret entirely",
@@ -305,11 +308,16 @@ class RecordingServerTestCase(TestCase):
         # attempted on its own.
         WebhookEvent.objects.all().delete()
         other = WebhookEndpoint.objects.create(
-            name="Other", url="http://127.0.0.1:1/hook", secret="secret"
+            household=default_household(),
+            name="Other",
+            url="http://127.0.0.1:1/hook",
+            secret="secret",
         )
         feeding = models.Feeding.objects.create(
             child=models.Child.objects.create(
-                first_name="First", birth_date=timezone.localdate()
+                household=default_household(),
+                first_name="First",
+                birth_date=timezone.localdate(),
             ),
             start=timezone.localtime(),
             end=timezone.localtime(),
@@ -362,7 +370,10 @@ class RecordingServerTestCase(TestCase):
         # This server keeps answering. The second endpoint points at a port
         # nothing is listening on, and must cost only its own events.
         other = WebhookEndpoint.objects.create(
-            name="Elsewhere", url="http://127.0.0.1:1/hook", secret="secret"
+            household=default_household(),
+            name="Elsewhere",
+            url="http://127.0.0.1:1/hook",
+            secret="secret",
         )
         WebhookEvent.objects.create(endpoint=other, type="sleep.created", object_id="7")
         now = timezone.now()

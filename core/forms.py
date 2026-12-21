@@ -9,13 +9,14 @@ from django.utils.translation import gettext_lazy as _
 
 from taggit.forms import TagField, TagWidgetMixin
 
+from nesture.tenancy import scope_form_fields
 from nesture.widgets import DateInput, DateTimeInput, TimeInput
 from core import models
 from core.models import Timer
 from core.widgets import TagsEditor, ChildRadioSelect, PillRadioSelect
 
 
-def set_initial_values(kwargs, form_type):
+def set_initial_values(kwargs, form_type, household=None):
     """
     Sets initial value for add forms based on provided kwargs.
 
@@ -39,17 +40,21 @@ def set_initial_values(kwargs, form_type):
     if child_slug:
         kwargs["initial"].update(
             {
-                "child": models.Child.objects.filter(slug=child_slug).first(),
+                "child": models.Child.objects.for_household(household)
+                .filter(slug=child_slug)
+                .first(),
             }
         )
-    elif models.Child.count() == 1:
-        kwargs["initial"].update({"child": models.Child.objects.first()})
+    elif models.Child.count(household) == 1:
+        kwargs["initial"].update(
+            {"child": models.Child.objects.for_household(household).first()}
+        )
 
     # Set start and end time based on Timer from `timer` kwarg.
     timer_id = kwargs.get("timer", None)
     if timer_id:
         try:
-            timer = models.Timer.objects.get(id=timer_id)
+            timer = models.Timer.objects.for_household(household).get(id=timer_id)
             kwargs["initial"].update(
                 {"timer": timer, "start": timer.start, "end": timezone.now()}
             )
@@ -57,7 +62,7 @@ def set_initial_values(kwargs, form_type):
             pass
 
     # Set type and method values for Feeding instance based on last feed.
-    if form_type == FeedingForm and "child" in kwargs["initial"]:
+    if form_type == FeedingForm and kwargs["initial"].get("child"):
         last_feeding = (
             models.Feeding.objects.filter(child=kwargs["initial"]["child"])
             .order_by("end")
@@ -76,12 +81,9 @@ def set_initial_values(kwargs, form_type):
             start = timezone.localtime(kwargs["initial"]["start"]).time()
         except KeyError:
             start = timezone.localtime().time()
-        nap = (
-            models.Sleep.settings.nap_start_min
-            <= start
-            <= models.Sleep.settings.nap_start_max
-        )
-        kwargs["initial"].update({"nap": nap})
+        if household is not None:
+            nap = household.nap_start_min <= start <= household.nap_start_max
+            kwargs["initial"].update({"nap": nap})
 
     # Remove custom kwargs, so they do not interfere with `super` calls.
     for key in ["child", "timer"]:
@@ -96,10 +98,20 @@ def set_initial_values(kwargs, form_type):
 class CoreModelForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         self.user = kwargs.pop("user", getattr(self, "user", None))
+        self.household = kwargs.pop("household", getattr(self, "household", None))
         # Set `timer_id` so the Timer can be consumed only after a successful save.
         self.timer_id = kwargs.get("timer", None)
-        kwargs = set_initial_values(kwargs, type(self))
+        kwargs = set_initial_values(kwargs, type(self), self.household)
         super(CoreModelForm, self).__init__(*args, **kwargs)
+        # A submitted id from another household is not a valid choice.
+        scope_form_fields(self, self.household)
+        # A new child, tag or timer belongs to the household it is created in.
+        if (
+            self.household is not None
+            and self.instance.pk is None
+            and any(f.name == "household" for f in self._meta.model._meta.fields)
+        ):
+            self.instance.household = self.household
         self.accept_decimal_comma()
         self.add_timer_field()
 
@@ -135,7 +147,11 @@ class CoreModelForm(forms.ModelForm):
             return
 
         try:
-            timer = models.Timer.objects.filter(id=self.timer_id).first()
+            timer = (
+                models.Timer.objects.for_household(self.household)
+                .filter(id=self.timer_id)
+                .first()
+            )
         except (ValueError, TypeError, OverflowError):
             return
 
@@ -184,7 +200,9 @@ class CoreModelForm(forms.ModelForm):
         cleaned_data = super().clean()
         if self.timer_id is not None:
             try:
-                timer = models.Timer.objects.get(pk=self.timer_id)
+                timer = models.Timer.objects.for_household(self.household).get(
+                    pk=self.timer_id
+                )
             except (Timer.DoesNotExist, ValueError, TypeError, OverflowError):
                 raise forms.ValidationError(_("This timer does not exist."))
             if self.user is None or not timer.can_be_consumed_by(self.user):
@@ -201,7 +219,8 @@ class CoreModelForm(forms.ModelForm):
             if self.timer_id is not None:
                 # Lock until the entry and its tags have been saved successfully.
                 timer = (
-                    models.Timer.objects.select_for_update()
+                    models.Timer.objects.for_household(self.household)
+                    .select_for_update()
                     .filter(pk=self.timer_id)
                     .first()
                 )
@@ -261,6 +280,7 @@ class TaggableModelForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self.fields["tags"].widget.household = self.household
         if self.user is None or not self.user.has_perm("core.change_tag"):
             # Without `change_tag` the field stays in the form (the layout and
             # the preserved value depend on it) but is only a carrier for the
@@ -273,7 +293,9 @@ class TaggableModelForm(forms.ModelForm):
         if self.add_prefix("tags") not in self.data:
             return current
         tags = self.cleaned_data["tags"]
-        models.Tag.check_assignment_permissions(self.user, tags, current)
+        models.Tag.check_assignment_permissions(
+            self.user, tags, current, self.household
+        )
         return tags
 
 
@@ -324,7 +346,7 @@ class BottleFeedingForm(CoreModelForm, TaggableModelForm):
         }
 
 
-class ChildForm(forms.ModelForm):
+class ChildForm(CoreModelForm):
     class Meta:
         model = models.Child
         fields = ["first_name", "last_name", "birth_date", "birth_time", "due_date"]
@@ -337,7 +359,7 @@ class ChildForm(forms.ModelForm):
         }
 
 
-class ChildDeleteForm(forms.ModelForm):
+class ChildDeleteForm(CoreModelForm):
     confirm_name = forms.CharField(max_length=511)
 
     class Meta:
@@ -563,6 +585,19 @@ class TagAdminForm(CoreModelForm):
                 attrs={"type": "color", "class": "form-control-color"}
             )
         }
+
+    def clean_name(self):
+        # The household is not a form field, so the database constraint on
+        # (household, name) is not checked by the form. Check it here.
+        name = self.cleaned_data["name"]
+        others = models.Tag.objects.for_household(self.household).filter(name=name)
+        if self.instance.pk:
+            others = others.exclude(pk=self.instance.pk)
+        if others.exists():
+            raise forms.ValidationError(
+                _("A tag with this name already exists."), code="unique"
+            )
+        return name
 
 
 class TemperatureForm(CoreModelForm, TaggableModelForm):

@@ -6,8 +6,8 @@ from django.contrib.auth.forms import PasswordChangeForm, UserCreationForm
 from django.contrib.auth.models import Group
 from django.utils.translation import gettext_lazy as _
 
-from .models import Settings
-from .widgets import DateTimeInput
+from .models import Household, Settings
+from .widgets import DateTimeInput, TimeInput
 
 
 class NestureUserForm(forms.ModelForm):
@@ -139,3 +139,15 @@ class UserSettingsForm(forms.ModelForm):
             "timezone",
             "pagination_count",
         ]
+
+
+class HouseholdSettingsForm(forms.ModelForm):
+    """The settings a household's owner controls for the whole household."""
+
+    class Meta:
+        model = Household
+        fields = ["name", "nap_start_min", "nap_start_max", "feeding_diff_end"]
+        widgets = {
+            "nap_start_min": TimeInput(),
+            "nap_start_max": TimeInput(),
+        }

@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+import datetime
 import zoneinfo
 
 from django.conf import settings
@@ -166,6 +167,139 @@ class Settings(models.Model):
         if self.dashboard_refresh_rate:
             return self.dashboard_refresh_rate.seconds * 1000
         return None
+
+
+class Household(models.Model):
+    """
+    A family: the tenant that owns children, entries, tags, timers and
+    webhook endpoints. Nothing recorded for one household is visible to another.
+
+    The settings that used to be site-wide (when a sleep counts as a nap, how
+    time between feedings is measured) are per household, because two families
+    on the same installation do not share a routine.
+    """
+
+    name = models.CharField(max_length=255, verbose_name=_("Name"))
+    created = models.DateTimeField(auto_now_add=True, verbose_name=_("Created"))
+    nap_start_min = models.TimeField(
+        default=datetime.time(6),
+        verbose_name=_("Default minimum nap start time"),
+        help_text=_(
+            "The minimum default time that a sleep entry is consider a nap. If "
+            "set the nap property will be preselected if the start time is "
+            "within the bounds."
+        ),
+    )
+    nap_start_max = models.TimeField(
+        default=datetime.time(18),
+        verbose_name=_("Default maximum nap start time"),
+        help_text=_(
+            "The maximum default time that a sleep entry is consider a nap. If "
+            "set the nap property will be preselected if the start time is "
+            "within the bounds."
+        ),
+    )
+    feeding_diff_end = models.BooleanField(
+        default=False,
+        verbose_name=_("Time diff between feedings based on end"),
+        help_text=_(
+            "Use feeding end instead of start time for displaying time between "
+            "feedings"
+        ),
+    )
+
+    class Meta:
+        ordering = ["name", "id"]
+        verbose_name = _("Household")
+        verbose_name_plural = _("Households")
+
+    def __str__(self):
+        return self.name
+
+    def clean(self):
+        from django.core.exceptions import ValidationError
+
+        if (
+            self.nap_start_min is not None
+            and self.nap_start_max is not None
+            and self.nap_start_min > self.nap_start_max
+        ):
+            raise ValidationError(
+                {
+                    "nap_start_max": _(
+                        "Nap start max. value %(max)s must be greater than nap "
+                        "start min. value %(min)s."
+                    )
+                    % {"max": self.nap_start_max, "min": self.nap_start_min}
+                }
+            )
+
+
+class Membership(models.Model):
+    """
+    A user's place in a household, and what they may do there.
+
+    A user can belong to several households (a grandparent or a nanny looking
+    after more than one family) and has a role in each.
+    """
+
+    OWNER = "owner"
+    CAREGIVER = "caregiver"
+    READ_ONLY = "read_only"
+    ROLES = [
+        (OWNER, _("Owner")),
+        (CAREGIVER, _("Caregiver")),
+        (READ_ONLY, _("Read-only")),
+    ]
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="memberships",
+        verbose_name=_("User"),
+    )
+    household = models.ForeignKey(
+        Household,
+        on_delete=models.CASCADE,
+        related_name="memberships",
+        verbose_name=_("Household"),
+    )
+    role = models.CharField(
+        choices=ROLES, default=CAREGIVER, max_length=20, verbose_name=_("Role")
+    )
+    created = models.DateTimeField(auto_now_add=True, verbose_name=_("Created"))
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user", "household"], name="unique_membership"
+            )
+        ]
+        ordering = ["household", "user"]
+        verbose_name = _("Membership")
+        verbose_name_plural = _("Memberships")
+
+    def __str__(self):
+        return "{} / {} ({})".format(self.user, self.household, self.role)
+
+    @property
+    def is_owner(self):
+        return self.role == self.OWNER
+
+    @property
+    def can_write(self):
+        """A read-only member can look at the household's data, not change it."""
+        return self.role != self.READ_ONLY
+
+    def allows(self, permission):
+        """
+        Check a Django permission name such as ``core.add_feeding`` against the
+        role. This is an additional gate: the user's own permissions still
+        have to allow it.
+        """
+        if self.can_write:
+            return True
+        return permission.rpartition(".")[2].startswith("view_")
 
 
 def access_expired(user):

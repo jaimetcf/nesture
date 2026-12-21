@@ -4,30 +4,35 @@ from django.urls import reverse
 from django.views.generic.base import TemplateView
 from django.views.generic.detail import DetailView
 
-from nesture.mixins import LoginRequiredMixin, PermissionRequiredMixin
+from nesture.mixins import (
+    HouseholdRequiredMixin,
+    LoginRequiredMixin,
+    PermissionRequiredMixin,
+)
 from core.models import Child
 
 
-class Dashboard(LoginRequiredMixin, TemplateView):
+class Dashboard(LoginRequiredMixin, HouseholdRequiredMixin, TemplateView):
     # TODO: Use .card-deck in this template once BS4 is finalized.
     template_name = "dashboard/dashboard.html"
 
     # Show the overall dashboard or a child dashboard if one Child instance.
     def get(self, request, *args, **kwargs):
-        children = Child.objects.count()
-        if children == 0:
+        children = Child.objects.for_household(request.household)
+        count = children.count()
+        if count == 0:
             return HttpResponseRedirect(reverse("nesture:welcome"))
-        elif children == 1:
+        elif count == 1:
             return HttpResponseRedirect(
-                reverse("dashboard:dashboard-child", args={Child.objects.first().slug})
+                reverse("dashboard:dashboard-child", args={children.first().slug})
             )
         return super(Dashboard, self).get(request, *args, **kwargs)
 
     def get_context_data(self, **kwargs):
         context = super(Dashboard, self).get_context_data(**kwargs)
-        context["objects"] = Child.objects.all().order_by(
-            "last_name", "first_name", "id"
-        )
+        context["objects"] = Child.objects.for_household(
+            self.request.household
+        ).order_by("last_name", "first_name", "id")
         return context
 
 

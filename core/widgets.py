@@ -64,7 +64,10 @@ class TagsEditor(widgets.Widget):
         - Query a smaller list of 5 tags to be made available from a quick
           selection widget ("quick").
         """
-        most_tags = models.Tag.objects.order_by("-last_used").all()[:256]
+        # Only the tags of the household the form is for; the form sets it.
+        most_tags = models.Tag.objects.for_household(
+            getattr(self, "household", None)
+        ).order_by("-last_used")[:256]
 
         result = super().get_context(name, value, attrs)
 

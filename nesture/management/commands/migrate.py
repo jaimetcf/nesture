@@ -2,6 +2,8 @@
 from django.contrib.auth import get_user_model
 from django.core.management.commands import migrate
 
+from nesture.models import Household, Membership
+
 
 class Command(migrate.Command):
     help = "Creates an initial User (admin/admin) for Nesture."
@@ -17,3 +19,7 @@ class Command(migrate.Command):
             default_user.is_superuser = True
             default_user.is_staff = True
             default_user.save()
+            household = Household.objects.create(name="Admin household")
+            Membership.objects.create(
+                user=default_user, household=household, role=Membership.OWNER
+            )

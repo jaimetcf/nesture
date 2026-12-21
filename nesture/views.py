@@ -38,7 +38,15 @@ from axes.utils import reset
 from django_filters.views import FilterView
 
 from nesture import forms
-from nesture.mixins import LoginRequiredMixin, PermissionRequiredMixin, StaffOnlyMixin
+from nesture.mixins import (
+    HouseholdRequiredMixin,
+    LoginRequiredMixin,
+    OwnerRequiredMixin,
+    PermissionRequiredMixin,
+    StaffOnlyMixin,
+)
+from nesture.models import Household
+from nesture.tenancy import SESSION_KEY, scope_form_fields
 
 
 def csrf_failure(request, reason=""):
@@ -81,6 +89,13 @@ class NestureFilterView(FilterView):
 
     # TODO Figure out the correct way to use this.
     strict = False
+
+    def get_filterset(self, filterset_class):
+        filterset = super().get_filterset(filterset_class)
+        # Offer, and accept, only the active household's children, tags and
+        # members as filter choices. A choice from another household is invalid.
+        scope_form_fields(filterset.form, getattr(self.request, "household", None))
+        return filterset
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -298,3 +313,122 @@ class Welcome(LoginRequiredMixin, TemplateView):
     """
 
     template_name = "nesture/welcome.html"
+
+
+class HouseholdSwitch(LoginRequiredMixin, View):
+    """
+    Choose which of the user's households the pages are about.
+    """
+
+    http_method_names = ["post"]
+
+    def post(self, request):
+        try:
+            household_id = int(request.POST.get("household", ""))
+        except ValueError:
+            raise BadRequest()
+        # Only a household the user is a member of can be selected.
+        if not request.user.memberships.filter(household_id=household_id).exists():
+            return HttpResponseForbidden()
+        request.session[SESSION_KEY] = household_id
+        return redirect(reverse("nesture:root-router"))
+
+
+class HouseholdSettings(
+    LoginRequiredMixin,
+    HouseholdRequiredMixin,
+    OwnerRequiredMixin,
+    SuccessMessageMixin,
+    UpdateView,
+):
+    """
+    The household's own settings, for its owner. These were site-wide before
+    there were households.
+    """
+
+    model = Household
+    form_class = forms.HouseholdSettingsForm
+    template_name = "nesture/household_settings_form.html"
+    success_url = reverse_lazy("nesture:household-settings")
+    success_message = gettext_lazy("Household settings saved!")
+
+    def get_object(self, queryset=None):
+        return self.request.household
+
+
+class ProtectedMedia(View):
+    """
+    Serves an uploaded file, to members of the household it belongs to only.
+
+    A file belongs to a household through the child whose picture it is, or the
+    note it is attached to. A resized copy made by imagekit lives under
+    ``CACHE/images/<path of the original>/`` and belongs to whoever owns the
+    original. Anything else, including a path that is not an upload at all, is
+    a 404, the same answer as for a file that does not exist, so another
+    household's file names cannot be probed.
+
+    The session identifies a browser; an API client may send its token instead.
+    """
+
+    cache_prefix = "CACHE/images/"
+
+    def get_user(self, request):
+        if request.user.is_authenticated:
+            return request.user
+        header = request.headers.get("Authorization", "")
+        if header.startswith("Token "):
+            from api.authentication import TokenAuthentication
+            from rest_framework import exceptions
+
+            try:
+                return TokenAuthentication().authenticate_credentials(header[6:])[0]
+            except exceptions.AuthenticationFailed:
+                return None
+        return None
+
+    def owned(self, household, path):
+        from core import models
+
+        stem = None
+        if path.startswith(self.cache_prefix):
+            # CACHE/images/<original path without extension>/<hash>.<ext>
+            stem = path[len(self.cache_prefix) :].rpartition("/")[0]
+            if not stem:
+                return False
+        for model, field in ((models.Child, "picture"), (models.Note, "image")):
+            rows = model.objects.for_household(household)
+            if stem is None:
+                if rows.filter(**{field: path}).exists():
+                    return True
+            elif rows.filter(**{f"{field}__startswith": stem + "."}).exists():
+                return True
+        return False
+
+    def get(self, request, path):
+        from django.core.files.storage import default_storage
+        from django.http import FileResponse, Http404
+        import mimetypes
+        import posixpath
+
+        user = self.get_user(request)
+        if user is None:
+            raise Http404()
+        if posixpath.normpath(path) != path or path.startswith(("/", "..")):
+            raise Http404()
+        from nesture.tenancy import resolve_membership
+
+        session = getattr(request, "session", None)
+        membership = resolve_membership(
+            user, session.get(SESSION_KEY) if session is not None else None
+        )
+        if membership is None or not self.owned(membership.household, path):
+            raise Http404()
+        try:
+            handle = default_storage.open(path, "rb")
+        except (FileNotFoundError, OSError):
+            raise Http404()
+        content_type = mimetypes.guess_type(path)[0] or "application/octet-stream"
+        response = FileResponse(handle, content_type=content_type)
+        response["Cache-Control"] = "private, max-age=3600"
+        response["X-Content-Type-Options"] = "nosniff"
+        return response

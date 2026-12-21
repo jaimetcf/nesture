@@ -7,6 +7,8 @@ from django.db import models
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
+from nesture.tenancy import HouseholdManager
+
 
 def generate_secret():
     """
@@ -26,6 +28,14 @@ class WebhookEndpoint(models.Model):
     the details reads them back through the API with its own credentials.
     """
 
+    household_lookup = "household"
+
+    household = models.ForeignKey(
+        "nesture.Household",
+        on_delete=models.CASCADE,
+        related_name="webhook_endpoints",
+        verbose_name=_("Household"),
+    )
     name = models.CharField(max_length=255, verbose_name=_("Name"))
     url = models.URLField(
         max_length=1000,
@@ -48,6 +58,8 @@ class WebhookEndpoint(models.Model):
     last_delivery = models.DateTimeField(
         blank=True, null=True, verbose_name=_("Last delivery")
     )
+
+    objects = HouseholdManager()
 
     class Meta:
         ordering = ("name",)

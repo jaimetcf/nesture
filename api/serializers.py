@@ -15,7 +15,28 @@ from taggit.serializers import TagListSerializerField, TaggitSerializer
 
 from core import models
 from nesture import models as nesture_models
+from nesture.models import Membership
+from nesture.tenancy import is_household_scoped
 from webhooks import models as webhooks_models
+
+
+class HouseholdPrimaryKeyRelatedField(serializers.PrimaryKeyRelatedField):
+    """
+    A reference to another record that can only point inside the household of
+    the request: another household's child, timer or tag is "does not exist",
+    exactly as if it were not there. A reference to a user can only point at a
+    member of the household.
+    """
+
+    def get_queryset(self):
+        queryset = super().get_queryset()
+        if queryset is None:
+            return queryset
+        request = self.context.get("request")
+        household = getattr(request, "household", None)
+        if is_household_scoped(queryset.model):
+            return queryset.for_household(household)
+        return queryset.filter(memberships__household=household)
 
 
 class CoreModelSerializer(serializers.HyperlinkedModelSerializer):
@@ -24,7 +45,7 @@ class CoreModelSerializer(serializers.HyperlinkedModelSerializer):
     methods during POST operations.
     """
 
-    child = serializers.PrimaryKeyRelatedField(queryset=models.Child.objects.all())
+    child = HouseholdPrimaryKeyRelatedField(queryset=models.Child.objects.all())
 
     def validate(self, attrs):
         # Ensure that all instance data is available for partial updates to
@@ -44,14 +65,14 @@ class CoreModelWithDurationSerializer(CoreModelSerializer):
     Specific serializer base for models with a "start" and "end" field.
     """
 
-    child = serializers.PrimaryKeyRelatedField(
+    child = HouseholdPrimaryKeyRelatedField(
         allow_null=True,
         help_text="Required unless a Timer value is provided.",
         queryset=models.Child.objects.all(),
         required=False,
     )
 
-    timer = serializers.PrimaryKeyRelatedField(
+    timer = HouseholdPrimaryKeyRelatedField(
         allow_null=True,
         help_text="May be used in place of the Start, End, and/or Child values.",
         queryset=models.Timer.objects.all(),
@@ -131,8 +152,9 @@ class TaggableSerializer(TaggitSerializer, serializers.HyperlinkedModelSerialize
 
     def validate_tags(self, tags):
         current = self.instance.tags.names() if self.instance else ()
+        request = self.context["request"]
         models.Tag.check_assignment_permissions(
-            self.context["request"].user, tags, current
+            request.user, tags, current, getattr(request, "household", None)
         )
         return tags
 
@@ -283,6 +305,17 @@ class SleepSerializer(CoreModelWithDurationSerializer, TaggableSerializer):
 
 
 class TagSerializer(serializers.HyperlinkedModelSerializer):
+    def validate_name(self, name):
+        # Names are unique within a household, which the serializer does not
+        # know about on its own because the household is not one of its fields.
+        household = getattr(self.context.get("request"), "household", None)
+        others = models.Tag.objects.for_household(household).filter(name=name)
+        if self.instance is not None:
+            others = others.exclude(pk=self.instance.pk)
+        if others.exists():
+            raise ValidationError("A tag with this name already exists.")
+        return name
+
     class Meta:
         model = models.Tag
         fields = ("slug", "name", "color", "last_used")
@@ -300,13 +333,13 @@ class TemperatureSerializer(CoreModelSerializer, TaggableSerializer):
 
 
 class TimerSerializer(CoreModelSerializer):
-    child = serializers.PrimaryKeyRelatedField(
+    child = HouseholdPrimaryKeyRelatedField(
         allow_null=True,
         allow_empty=True,
         queryset=models.Child.objects.all(),
         required=False,
     )
-    user = serializers.PrimaryKeyRelatedField(
+    user = HouseholdPrimaryKeyRelatedField(
         allow_null=True,
         allow_empty=True,
         queryset=get_user_model().objects.all(),
@@ -477,6 +510,13 @@ class CaregiverSerializer(serializers.ModelSerializer):
             )
             user.groups.add(
                 Group.objects.get(name=settings.NESTURE["CAREGIVER_GROUP_NAME"])
+            )
+            # A caregiver account is created for the household of the owner
+            # who creates it, and belongs to no other.
+            Membership.objects.create(
+                user=user,
+                household=self.context["request"].household,
+                role=Membership.CAREGIVER,
             )
             user.settings.access_expires = expires
             user.settings.save()

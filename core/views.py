@@ -5,6 +5,7 @@ from django.db.models import Count
 from django.db.models.functions import Lower
 from django.forms import Form, ValidationError
 from django.http import HttpResponseRedirect
+from django.shortcuts import get_object_or_404
 from django.urls import reverse, reverse_lazy
 from django.utils import timezone
 from django.utils.translation import gettext as _
@@ -12,16 +13,22 @@ from django.views.generic.base import RedirectView, TemplateView
 from django.views.generic.detail import DetailView
 from django.views.generic.edit import CreateView, UpdateView, DeleteView, FormView
 
-from nesture.mixins import LoginRequiredMixin, PermissionRequiredMixin
+from nesture.mixins import (
+    HouseholdRequiredMixin,
+    LoginRequiredMixin,
+    PermissionRequiredMixin,
+)
 from nesture.views import NestureFilterView, NesturePaginatedView
 from core import filters, forms, models, timeline
 from core.utils import annotate_previous
 
 
-def _prepare_timeline_context_data(context, date, child=None, user=None):
+def _prepare_timeline_context_data(
+    context, date, child=None, user=None, household=None
+):
     date = timezone.datetime.strptime(date, "%Y-%m-%d")
     date = timezone.localtime(timezone.make_aware(date))
-    context["timeline_objects"] = timeline.get_objects(date, child, user)
+    context["timeline_objects"] = timeline.get_objects(date, child, user, household)
     context["date"] = date
     context["date_previous"] = date - timezone.timedelta(days=1)
     if date.date() < timezone.localdate():
@@ -44,6 +51,7 @@ class CoreFormMixin:
         kwargs = super().get_form_kwargs()
         if issubclass(self.get_form_class(), forms.CoreModelForm):
             kwargs["user"] = self.request.user
+            kwargs["household"] = self.request.household
         return kwargs
 
     def form_valid(self, form):
@@ -152,7 +160,13 @@ class ChildDetail(PermissionRequiredMixin, DetailView):
     def get_context_data(self, **kwargs):
         context = super(ChildDetail, self).get_context_data(**kwargs)
         date = self.request.GET.get("date", str(timezone.localdate()))
-        _prepare_timeline_context_data(context, date, self.object, self.request.user)
+        _prepare_timeline_context_data(
+            context,
+            date,
+            self.object,
+            self.request.user,
+            self.request.household,
+        )
         return context
 
 
@@ -225,7 +239,8 @@ class FeedingList(
 
     @property
     def previous_value_field(self):
-        return "end" if self.model.settings.feeding_diff_end else self.time_field
+        household = getattr(self.request, "household", None)
+        return "end" if household and household.feeding_diff_end else self.time_field
 
 
 class FeedingAdd(CoreAddView):
@@ -523,22 +538,24 @@ class TemperatureDelete(CoreDeleteView):
     success_url = reverse_lazy("core:temperature-list")
 
 
-class Timeline(LoginRequiredMixin, TemplateView):
+class Timeline(LoginRequiredMixin, HouseholdRequiredMixin, TemplateView):
     template_name = "timeline/timeline.html"
 
     # Show the overall timeline or a child timeline if one Child instance.
     def get(self, request, *args, **kwargs):
-        children = models.Child.objects.count()
-        if children == 1:
+        children = models.Child.objects.for_household(request.household)
+        if children.count() == 1:
             return HttpResponseRedirect(
-                reverse("core:child", args={models.Child.objects.first().slug})
+                reverse("core:child", args={children.first().slug})
             )
         return super(Timeline, self).get(request, *args, **kwargs)
 
     def get_context_data(self, **kwargs):
         context = super(Timeline, self).get_context_data(**kwargs)
         date = self.request.GET.get("date", str(timezone.localdate()))
-        _prepare_timeline_context_data(context, date, user=self.request.user)
+        _prepare_timeline_context_data(
+            context, date, user=self.request.user, household=self.request.household
+        )
         return context
 
 
@@ -561,7 +578,7 @@ class TimerAdd(PermissionRequiredMixin, CreateView):
 
     def get_form_kwargs(self):
         kwargs = super(TimerAdd, self).get_form_kwargs()
-        kwargs.update({"user": self.request.user})
+        kwargs.update({"user": self.request.user, "household": self.request.household})
         return kwargs
 
     def get_success_url(self):
@@ -576,12 +593,11 @@ class TimerUpdate(CoreUpdateView):
 
     def get_form_kwargs(self):
         kwargs = super(TimerUpdate, self).get_form_kwargs()
-        kwargs.update({"user": self.request.user})
+        kwargs.update({"user": self.request.user, "household": self.request.household})
         return kwargs
 
     def get_success_url(self):
-        instance = self.get_object()
-        return reverse("core:timer-detail", kwargs={"pk": instance.pk})
+        return reverse("core:timer-detail", kwargs={"pk": self.object.pk})
 
 
 class TimerAddQuick(PermissionRequiredMixin, RedirectView):
@@ -589,16 +605,16 @@ class TimerAddQuick(PermissionRequiredMixin, RedirectView):
     permission_required = ("core.add_timer",)
 
     def post(self, request, *args, **kwargs):
-        instance = models.Timer.objects.create(user=request.user)
-        # Find child from child pk in POST
+        children = models.Child.objects.for_household(request.household)
+        # Find child from child pk in POST; only the household's own children.
         child_id = request.POST.get("child", False)
-        child = models.Child.objects.get(pk=child_id) if child_id else None
-        if child:
-            instance.child = child
+        child = get_object_or_404(children, pk=child_id) if child_id else None
         # Add child relationship if there is only Child instance.
-        elif models.Child.count() == 1:
-            instance.child = models.Child.objects.first()
-        instance.save()
+        if child is None and children.count() == 1:
+            child = children.first()
+        instance = models.Timer.objects.create(
+            user=request.user, household=request.household, child=child
+        )
         self.url = request.GET.get(
             "next", reverse("core:timer-detail", args={instance.id})
         )
@@ -610,7 +626,9 @@ class TimerRestart(PermissionRequiredMixin, RedirectView):
     permission_required = ("core.change_timer",)
 
     def post(self, request, *args, **kwargs):
-        instance = models.Timer.objects.get(id=kwargs["pk"])
+        instance = get_object_or_404(
+            models.Timer.objects.for_household(request.household), id=kwargs["pk"]
+        )
         instance.restart()
         messages.success(request, "{} restarted.".format(instance))
         return super(TimerRestart, self).get(request, *args, **kwargs)

@@ -14,6 +14,7 @@ from faker import Faker
 from PIL import Image
 
 from core import models
+from nesture.tests.utils import default_household, join
 
 
 class FormsTestCaseBase(TestCase):
@@ -34,10 +35,14 @@ class FormsTestCaseBase(TestCase):
         cls.user = get_user_model().objects.create_user(
             is_superuser=True, **credentials
         )
+        join(cls.user)
         cls.c.login(**credentials)
 
         cls.child = models.Child.objects.create(
-            first_name="Child", last_name="One", birth_date=timezone.localdate()
+            household=default_household(),
+            first_name="Child",
+            last_name="One",
+            birth_date=timezone.localdate(),
         )
 
     @staticmethod
@@ -70,7 +75,9 @@ class InitialValuesTestCase(FormsTestCaseBase):
     def setUpClass(cls):
         super(InitialValuesTestCase, cls).setUpClass()
         cls.timer = models.Timer.objects.create(
-            user=cls.user, start=timezone.localtime() - timezone.timedelta(minutes=30)
+            household=default_household(),
+            user=cls.user,
+            start=timezone.localtime() - timezone.timedelta(minutes=30),
         )
 
     def test_child_with_one_child(self):
@@ -79,7 +86,10 @@ class InitialValuesTestCase(FormsTestCaseBase):
 
     def test_child_with_parameter(self):
         child_two = models.Child.objects.create(
-            first_name="Child", last_name="Two", birth_date=timezone.localdate()
+            household=default_household(),
+            first_name="Child",
+            last_name="Two",
+            birth_date=timezone.localdate(),
         )
 
         page = self.c.get("/sleep/add/")
@@ -93,10 +103,16 @@ class InitialValuesTestCase(FormsTestCaseBase):
 
     def test_feeding_type(self):
         child_two = models.Child.objects.create(
-            first_name="Child", last_name="Two", birth_date=timezone.localdate()
+            household=default_household(),
+            first_name="Child",
+            last_name="Two",
+            birth_date=timezone.localdate(),
         )
         child_three = models.Child.objects.create(
-            first_name="Child", last_name="Three", birth_date=timezone.localdate()
+            household=default_household(),
+            first_name="Child",
+            last_name="Three",
+            birth_date=timezone.localdate(),
         )
         start_time = timezone.localtime() - timezone.timedelta(hours=4)
         end_time = timezone.localtime() - timezone.timedelta(hours=3, minutes=30)
@@ -149,6 +165,7 @@ class InitialValuesTestCase(FormsTestCaseBase):
 
     def test_timer_name_set_from_timer(self):
         timer = models.Timer.objects.create(
+            household=default_household(),
             user=self.user,
             name="Timer Test",
             start=timezone.localtime() - timezone.timedelta(minutes=30),
@@ -162,6 +179,7 @@ class InitialValuesTestCase(FormsTestCaseBase):
 
     def test_timer_name_placed_after_child(self):
         timer = models.Timer.objects.create(
+            household=default_household(),
             user=self.user,
             name="Timer Test",
             start=timezone.localtime() - timezone.timedelta(minutes=30),
@@ -697,14 +715,18 @@ class SleepFormsTestCase(FormsTestCaseBase):
         self.assertContains(page, "Sleep entry deleted")
 
     def test_nap_default(self):
-        models.Sleep.settings.nap_start_min = datetime.time(0, 0, 0)
-        models.Sleep.settings.nap_start_max = datetime.time(23, 59, 59)
+        household = default_household()
+        household.nap_start_min = datetime.time(0, 0, 0)
+        household.nap_start_max = datetime.time(23, 59, 59)
+        household.save()
         response = self.c.get("/sleep/add/")
         self.assertTrue(response.context["form"].initial["nap"])
 
     def test_not_nap_default(self):
-        models.Sleep.settings.nap_start_min = datetime.time(0, 0, 0)
-        models.Sleep.settings.nap_start_max = datetime.time(0, 0, 0)
+        household = default_household()
+        household.nap_start_min = datetime.time(0, 0, 0)
+        household.nap_start_max = datetime.time(0, 0, 0)
+        household.save()
         response = self.c.get("/sleep/add/")
         self.assertFalse(response.context["form"].initial["nap"])
 
@@ -905,7 +927,9 @@ class TimerFormsTestCase(FormsTestCaseBase):
     @classmethod
     def setUpClass(cls):
         super(TimerFormsTestCase, cls).setUpClass()
-        cls.timer = models.Timer.objects.create(user=cls.user)
+        cls.timer = models.Timer.objects.create(
+            household=default_household(), user=cls.user
+        )
 
     def test_add(self):
         params = {
@@ -930,7 +954,9 @@ class TimerFormsTestCase(FormsTestCaseBase):
         self.assertEqual(self.localtime_string(self.timer.start), params["start"])
 
     def test_edit_without_child_message(self):
-        timer = models.Timer.objects.create(user=self.user)
+        timer = models.Timer.objects.create(
+            household=default_household(), user=self.user
+        )
         params = {
             "child": "",
             "name": "Childless Timer",

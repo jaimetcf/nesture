@@ -4,6 +4,7 @@ from django.urls import reverse
 from django.utils import timezone
 from rest_framework.authtoken.models import Token
 from rest_framework.test import APITestCase
+from nesture.tests.utils import default_household, join
 
 
 class AccessExpiryTestCase(APITestCase):
@@ -14,6 +15,7 @@ class AccessExpiryTestCase(APITestCase):
         self.user = get_user_model().objects.create_user(
             is_superuser=True, **self.credentials
         )
+        join(self.user)
         self.token = Token.objects.create(user=self.user)
 
     def expire_in(self, delta):

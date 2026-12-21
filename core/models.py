@@ -14,9 +14,10 @@ from django.utils.safestring import mark_safe
 from django.utils.text import format_lazy, slugify
 from django.utils.translation import gettext_lazy as _
 from taggit.managers import TaggableManager as TaggitTaggableManager
+from taggit.managers import _TaggableManager
 from taggit.models import GenericTaggedItemBase, TagBase
 
-from nesture.site_settings import NapSettings, FeedingSettings
+from nesture.tenancy import HouseholdManager, household_of
 from core.utils import random_color, timezone_aware_duration
 
 
@@ -102,9 +103,21 @@ def validate_time(time, field_name):
 
 class Tag(TagBase):
     model_name = "tag"
+    household_lookup = "household"
     DARK_COLOR = "#101010"
     LIGHT_COLOR = "#EFEFEF"
 
+    household = models.ForeignKey(
+        "nesture.Household",
+        on_delete=models.CASCADE,
+        related_name="tags",
+        verbose_name=_("Household"),
+    )
+    # `TagBase` makes name and slug unique across the whole table. Two families
+    # must be able to use the same tag, so uniqueness is per household instead
+    # (see `Meta.constraints`).
+    name = models.CharField(verbose_name=_("name"), max_length=100)
+    slug = models.SlugField(verbose_name=_("slug"), max_length=100, allow_unicode=True)
     color = models.CharField(
         verbose_name=_("Color"),
         max_length=32,
@@ -117,19 +130,48 @@ class Tag(TagBase):
         blank=False,
     )
 
+    objects = HouseholdManager()
+
     class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["household", "name"], name="unique_tag_name_per_household"
+            ),
+            models.UniqueConstraint(
+                fields=["household", "slug"], name="unique_tag_slug_per_household"
+            ),
+        ]
         default_permissions = ("view", "add", "change", "delete")
         ordering = [Lower("name")]
         verbose_name = _("Tag")
         verbose_name_plural = _("Tags")
 
+    def save(self, *args, **kwargs):
+        if self._state.adding and not self.slug:
+            # Find a free slug among this household's tags only. The base class
+            # looks at every tag in the table, which would let one family's
+            # tags decide the slug of another's.
+            base = self.slugify(self.name)
+            taken = set(
+                Tag.objects.filter(
+                    household_id=self.household_id, slug__startswith=base
+                ).values_list("slug", flat=True)
+            )
+            slug, i = base, 0
+            while slug in taken:
+                i += 1
+                slug = self.slugify(self.name, i)
+            self.slug = slug
+        return super().save(*args, **kwargs)
+
     @classmethod
-    def check_assignment_permissions(cls, user, names, current=()):
+    def check_assignment_permissions(cls, user, names, current=(), household=None):
         if set(names) == set(current):
             return
         if user is None or not user.has_perm("core.change_tag"):
             raise PermissionDenied(_("You do not have permission to change tags."))
-        existing = cls.objects.filter(name__in=names).values_list("name", flat=True)
+        existing = cls.objects.for_household(household).filter(name__in=names)
+        existing = existing.values_list("name", flat=True)
         if set(names) - set(existing) and not user.has_perm("core.add_tag"):
             raise PermissionDenied(_("You do not have permission to create tags."))
 
@@ -164,12 +206,38 @@ class Tagged(GenericTaggedItemBase):
         return super().save_base(*args, **kwargs)
 
 
+class _HouseholdTagManager(_TaggableManager):
+    """
+    The tags of one entry, kept inside the entry's household.
+
+    ``Tag`` names are only unique within a household, so looking a name up or
+    creating a tag by name has to say which household it means. taggit passes
+    ``tag_kwargs`` to both the lookup and the creation, so adding the household
+    there is enough. A ``Tag`` instance from another household is refused
+    rather than attached.
+    """
+
+    def _to_tag_model_instances(self, tags, tag_kwargs):
+        household = household_of(self.instance)
+        if household is None:
+            raise ValueError("An entry needs a household before it can be tagged.")
+        for tag in tags:
+            if isinstance(tag, Tag) and tag.household_id != household.pk:
+                raise PermissionDenied(_("This tag belongs to a different household."))
+        return super()._to_tag_model_instances(
+            tags, {**tag_kwargs, "household": household}
+        )
+
+
 class TaggableManager(TaggitTaggableManager):
-    pass
+    def __init__(self, *args, **kwargs):
+        kwargs.setdefault("manager", _HouseholdTagManager)
+        super().__init__(*args, **kwargs)
 
 
 class BMI(models.Model):
     model_name = "bmi"
+    household_lookup = "child__household"
     child = models.ForeignKey(
         "Child", on_delete=models.CASCADE, related_name="bmi", verbose_name=_("Child")
     )
@@ -180,7 +248,7 @@ class BMI(models.Model):
     notes = models.TextField(blank=True, null=True, verbose_name=_("Notes"))
     tags = TaggableManager(blank=True, through=Tagged)
 
-    objects = models.Manager()
+    objects = HouseholdManager()
 
     class Meta:
         default_permissions = ("view", "add", "change", "delete")
@@ -197,6 +265,13 @@ class BMI(models.Model):
 
 class Child(models.Model):
     model_name = "child"
+    household_lookup = "household"
+    household = models.ForeignKey(
+        "nesture.Household",
+        on_delete=models.CASCADE,
+        related_name="children",
+        verbose_name=_("Household"),
+    )
     first_name = models.CharField(max_length=255, verbose_name=_("First name"))
     last_name = models.CharField(
         blank=True, max_length=255, verbose_name=_("Last name")
@@ -218,18 +293,22 @@ class Child(models.Model):
         blank=False,
         editable=False,
         max_length=100,
-        unique=True,
         verbose_name=_("Slug"),
     )
     picture = models.ImageField(
         blank=True, null=True, upload_to="child/picture/", verbose_name=_("Picture")
     )
 
-    objects = models.Manager()
+    objects = HouseholdManager()
 
     cache_key_count = "core.child.count"
 
     class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["household", "slug"], name="unique_child_slug_per_household"
+            )
+        ]
         default_permissions = ("view", "add", "change", "delete")
         ordering = ["last_name", "first_name"]
         verbose_name = _("Child")
@@ -241,11 +320,24 @@ class Child(models.Model):
     def save(self, *args, **kwargs):
         self.slug = slugify(self, allow_unicode=True)
         super(Child, self).save(*args, **kwargs)
-        cache.set(self.cache_key_count, Child.objects.count(), None)
+        self.refresh_count(self.household_id)
 
     def delete(self, using=None, keep_parents=False):
+        household_id = self.household_id
         super(Child, self).delete(using, keep_parents)
-        cache.set(self.cache_key_count, Child.objects.count(), None)
+        self.refresh_count(household_id)
+
+    @classmethod
+    def _count_key(cls, household_id):
+        return "{}.{}".format(cls.cache_key_count, household_id)
+
+    @classmethod
+    def refresh_count(cls, household_id):
+        cache.set(
+            cls._count_key(household_id),
+            cls.objects.filter(household_id=household_id).count(),
+            None,
+        )
 
     def name(self, reverse=False):
         if not self.last_name:
@@ -262,13 +354,25 @@ class Child(models.Model):
         return self.birth_date
 
     @classmethod
-    def count(cls):
-        """Get a (cached) count of total number of Child instances."""
-        return cache.get_or_set(cls.cache_key_count, Child.objects.count, None)
+    def count(cls, household):
+        """
+        Get a (cached) count of the children in a household.
+
+        :param household: a Household or a household id. None has no children.
+        """
+        if household is None:
+            return 0
+        household_id = getattr(household, "pk", household)
+        return cache.get_or_set(
+            cls._count_key(household_id),
+            cls.objects.filter(household_id=household_id).count,
+            None,
+        )
 
 
 class DiaperChange(models.Model):
     model_name = "diaperchange"
+    household_lookup = "child__household"
     child = models.ForeignKey(
         "Child",
         on_delete=models.CASCADE,
@@ -299,7 +403,7 @@ class DiaperChange(models.Model):
     notes = models.TextField(blank=True, null=True, verbose_name=_("Notes"))
     tags = TaggableManager(blank=True, through=Tagged)
 
-    objects = models.Manager()
+    objects = HouseholdManager()
 
     class Meta:
         default_permissions = ("view", "add", "change", "delete")
@@ -327,6 +431,7 @@ class DiaperChange(models.Model):
 
 class Feeding(models.Model):
     model_name = "feeding"
+    household_lookup = "child__household"
     child = models.ForeignKey(
         "Child",
         on_delete=models.CASCADE,
@@ -371,9 +476,7 @@ class Feeding(models.Model):
     notes = models.TextField(blank=True, null=True, verbose_name=_("Notes"))
     tags = TaggableManager(blank=True, through=Tagged)
 
-    settings = FeedingSettings()
-
-    objects = models.Manager()
+    objects = HouseholdManager()
 
     class Meta:
         default_permissions = ("view", "add", "change", "delete")
@@ -398,6 +501,7 @@ class Feeding(models.Model):
 
 class HeadCircumference(models.Model):
     model_name = "head_circumference"
+    household_lookup = "child__household"
     child = models.ForeignKey(
         "Child",
         on_delete=models.CASCADE,
@@ -413,7 +517,7 @@ class HeadCircumference(models.Model):
     notes = models.TextField(blank=True, null=True, verbose_name=_("Notes"))
     tags = TaggableManager(blank=True, through=Tagged)
 
-    objects = models.Manager()
+    objects = HouseholdManager()
 
     class Meta:
         default_permissions = ("view", "add", "change", "delete")
@@ -430,6 +534,7 @@ class HeadCircumference(models.Model):
 
 class Height(models.Model):
     model_name = "height"
+    household_lookup = "child__household"
     child = models.ForeignKey(
         "Child",
         on_delete=models.CASCADE,
@@ -443,7 +548,7 @@ class Height(models.Model):
     notes = models.TextField(blank=True, null=True, verbose_name=_("Notes"))
     tags = TaggableManager(blank=True, through=Tagged)
 
-    objects = models.Manager()
+    objects = HouseholdManager()
 
     class Meta:
         default_permissions = ("view", "add", "change", "delete")
@@ -485,6 +590,7 @@ class HeightPercentile(models.Model):
 
 class Note(models.Model):
     model_name = "note"
+    household_lookup = "child__household"
     child = models.ForeignKey(
         "Child", on_delete=models.CASCADE, related_name="note", verbose_name=_("Child")
     )
@@ -497,7 +603,7 @@ class Note(models.Model):
     )
     tags = TaggableManager(blank=True, through=Tagged)
 
-    objects = models.Manager()
+    objects = HouseholdManager()
 
     class Meta:
         default_permissions = ("view", "add", "change", "delete")
@@ -511,6 +617,7 @@ class Note(models.Model):
 
 class Pumping(models.Model):
     model_name = "pumping"
+    household_lookup = "child__household"
     child = models.ForeignKey(
         "Child",
         on_delete=models.CASCADE,
@@ -538,7 +645,7 @@ class Pumping(models.Model):
     notes = models.TextField(blank=True, null=True, verbose_name=_("Notes"))
     tags = TaggableManager(blank=True, through=Tagged)
 
-    objects = models.Manager()
+    objects = HouseholdManager()
 
     class Meta:
         default_permissions = ("view", "add", "change", "delete")
@@ -563,6 +670,7 @@ class Pumping(models.Model):
 
 class Sleep(models.Model):
     model_name = "sleep"
+    household_lookup = "child__household"
     child = models.ForeignKey(
         "Child", on_delete=models.CASCADE, related_name="sleep", verbose_name=_("Child")
     )
@@ -582,8 +690,7 @@ class Sleep(models.Model):
     notes = models.TextField(blank=True, null=True, verbose_name=_("Notes"))
     tags = TaggableManager(blank=True, through=Tagged)
 
-    objects = models.Manager()
-    settings = NapSettings(_("Nap settings"))
+    objects = HouseholdManager()
 
     class Meta:
         default_permissions = ("view", "add", "change", "delete")
@@ -597,10 +704,11 @@ class Sleep(models.Model):
 
     def save(self, *args, **kwargs):
         if self.nap is None:
+            household = self.child.household
             self.nap = (
-                Sleep.settings.nap_start_min
+                household.nap_start_min
                 <= timezone.localtime(self.start).time()
-                <= Sleep.settings.nap_start_max
+                <= household.nap_start_max
             )
         if self.start and self.end:
             self.duration = timezone_aware_duration(self.start, self.end)
@@ -615,6 +723,7 @@ class Sleep(models.Model):
 
 class Temperature(models.Model):
     model_name = "temperature"
+    household_lookup = "child__household"
     child = models.ForeignKey(
         "Child",
         on_delete=models.CASCADE,
@@ -630,7 +739,7 @@ class Temperature(models.Model):
     notes = models.TextField(blank=True, null=True, verbose_name=_("Notes"))
     tags = TaggableManager(blank=True, through=Tagged)
 
-    objects = models.Manager()
+    objects = HouseholdManager()
 
     class Meta:
         default_permissions = ("view", "add", "change", "delete")
@@ -647,6 +756,13 @@ class Temperature(models.Model):
 
 class Timer(models.Model):
     model_name = "timer"
+    household_lookup = "household"
+    household = models.ForeignKey(
+        "nesture.Household",
+        on_delete=models.CASCADE,
+        related_name="timers",
+        verbose_name=_("Household"),
+    )
     child = models.ForeignKey(
         "Child",
         blank=True,
@@ -669,7 +785,7 @@ class Timer(models.Model):
         verbose_name=_("User"),
     )
 
-    objects = models.Manager()
+    objects = HouseholdManager()
 
     class Meta:
         default_permissions = ("view", "add", "change", "delete")
@@ -685,7 +801,7 @@ class Timer(models.Model):
         """Get Timer title with child name in parenthesis."""
         title = str(self)
         # Only actually add the name if there is more than one Child instance.
-        if title and self.child and Child.count() > 1:
+        if title and self.child and Child.count(self.household_id) > 1:
             title = format_lazy("{title} ({child})", title=title, child=self.child)
         return title
 
@@ -717,14 +833,26 @@ class Timer(models.Model):
 
     def save(self, *args, **kwargs):
         self.name = self.name or None
+        if self.household_id is None and self.child_id is not None:
+            self.household_id = self.child.household_id
         super(Timer, self).save(*args, **kwargs)
 
     def clean(self):
         validate_time(self.start, "start")
+        if (
+            self.child_id is not None
+            and self.household_id is not None
+            and self.child.household_id != self.household_id
+        ):
+            raise ValidationError(
+                {"child": _("This child belongs to a different household.")},
+                code="household_mismatch",
+            )
 
 
 class TummyTime(models.Model):
     model_name = "tummytime"
+    household_lookup = "child__household"
     child = models.ForeignKey(
         "Child",
         on_delete=models.CASCADE,
@@ -749,7 +877,7 @@ class TummyTime(models.Model):
     notes = models.TextField(blank=True, null=True, verbose_name=_("Notes"))
     tags = TaggableManager(blank=True, through=Tagged)
 
-    objects = models.Manager()
+    objects = HouseholdManager()
 
     class Meta:
         default_permissions = ("view", "add", "change", "delete")
@@ -775,6 +903,7 @@ class TummyTime(models.Model):
 
 class Weight(models.Model):
     model_name = "weight"
+    household_lookup = "child__household"
     child = models.ForeignKey(
         "Child",
         on_delete=models.CASCADE,
@@ -788,7 +917,7 @@ class Weight(models.Model):
     notes = models.TextField(blank=True, null=True, verbose_name=_("Notes"))
     tags = TaggableManager(blank=True, through=Tagged)
 
-    objects = models.Manager()
+    objects = HouseholdManager()
 
     class Meta:
         default_permissions = ("view", "add", "change", "delete")
@@ -805,6 +934,7 @@ class Weight(models.Model):
 
 class Medication(models.Model):
     model_name = "medication"
+    household_lookup = "child__household"
 
     child = models.ForeignKey(
         "Child",
@@ -857,7 +987,7 @@ class Medication(models.Model):
     notes = models.TextField(blank=True, null=True, verbose_name=_("Notes"))
     tags = TaggableManager(blank=True, through=Tagged)
 
-    objects = models.Manager()
+    objects = HouseholdManager()
 
     class Meta:
         ordering = ["-time"]
@@ -935,6 +1065,7 @@ class AppData(models.Model):
     """
 
     model_name = "app_data"
+    household_lookup = "child__household"
     child = models.ForeignKey(
         "Child",
         on_delete=models.CASCADE,
@@ -956,7 +1087,7 @@ class AppData(models.Model):
     created = models.DateTimeField(auto_now_add=True, verbose_name=_("Created"))
     updated = models.DateTimeField(auto_now=True, verbose_name=_("Updated"))
 
-    objects = models.Manager()
+    objects = HouseholdManager()
 
     #: The largest value accepted, in bytes of compact UTF-8 JSON. This is a
     #: place for settings rather than for files or history.

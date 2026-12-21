@@ -3,13 +3,17 @@ from django.test import TestCase
 from django.utils import timezone
 from core import models
 from core.timeline import get_objects
+from nesture.tests.utils import default_household, join
 
 
 class TimelineTestCase(TestCase):
     @classmethod
     def setUpTestData(cls):
         cls.child = models.Child.objects.create(
-            first_name="Test", last_name="Child", birth_date=timezone.now().date()
+            household=default_household(),
+            first_name="Test",
+            last_name="Child",
+            birth_date=timezone.now().date(),
         )
 
     def test_cross_midnight_events(self):

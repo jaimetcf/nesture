@@ -20,11 +20,6 @@ EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
 
 AXES_ENABLED = False
 
-# DBSettings configuration
-# See https://github.com/zlorf/django-dbsettings#a-note-about-caching
-
-DBSETTINGS_USE_CACHE = False
-
 # We want to test the home assistant middleware
 
 ENABLE_HOME_ASSISTANT_SUPPORT = True

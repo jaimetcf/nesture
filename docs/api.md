@@ -47,6 +47,22 @@ an API request, set the request `Authorization` header to `Token <user-key>`. E.
 If no `Authorization` header set, or the key is not valid the API will return
 `403 Forbidden` with additional details in the response body.
 
+## Households
+
+All data belongs to a household, and a request only ever sees the data of one
+household. A user who belongs to a single household needs to do nothing. A user
+who belongs to several can choose which one a request is about with the
+`X-Household` header, which takes the household's ID:
+
+    X-Household: 3
+
+Without the header the household the user joined first is used. Naming a
+household the user is not a member of returns `403 Forbidden`. The user's role
+in that household applies: a read-only member can read but not write, and only
+an owner can manage caregivers. Anything that belongs to another household,
+including ids sent in a request body, is treated as not existing (`404` for a
+URL, `400` "does not exist" for a field).
+
 ## Schema
 
 The API schema in [OpenAPI format](https://swagger.io/specification/) can be

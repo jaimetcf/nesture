@@ -14,9 +14,40 @@ from rest_framework.validators import UniqueTogetherValidator
 
 from core import models
 from nesture import models as nesture_models
+from nesture.models import Membership
 from webhooks import models as webhooks_models
 
+from nesture.tenancy import is_household_scoped
+
 from . import serializers, filters
+
+
+class HouseholdViewSetMixin:
+    """
+    Restrict a viewset to the active household, and create new rows in it.
+
+    The household is decided by `api.permissions.NestureDjangoModelPermissions`
+    before any of this runs, so a request without one never gets this far for
+    tenant data. Every viewset of tenant data uses this mixin: it is what keeps
+    a list, a lookup by id and an update or delete inside the household.
+    """
+
+    def get_queryset(self):
+        queryset = super().get_queryset()
+        if is_household_scoped(queryset.model):
+            household = getattr(self.request, "household", None)
+            return queryset.for_household(household)
+        return queryset
+
+    def household_kwargs(self):
+        """The household to store on a new row, if the model has one directly."""
+        model = self.get_queryset().model
+        if any(f.name == "household" for f in model._meta.fields):
+            return {"household": self.request.household}
+        return {}
+
+    def perform_create(self, serializer):
+        serializer.save(**self.household_kwargs())
 
 
 class AppDataSchema(AutoSchema):
@@ -28,7 +59,7 @@ class AppDataSchema(AutoSchema):
         return super().map_field(field)
 
 
-class AppDataViewSet(viewsets.ModelViewSet):
+class AppDataViewSet(HouseholdViewSetMixin, viewsets.ModelViewSet):
     schema = AppDataSchema()
     queryset = models.AppData.objects.all()
     serializer_class = serializers.AppDataSerializer
@@ -76,7 +107,7 @@ class AppDataViewSet(viewsets.ModelViewSet):
             )
 
 
-class BMIViewSet(viewsets.ModelViewSet):
+class BMIViewSet(HouseholdViewSetMixin, viewsets.ModelViewSet):
     queryset = models.BMI.objects.all()
     serializer_class = serializers.BMISerializer
     filterset_fields = ("child", "date")
@@ -93,7 +124,7 @@ class BMIViewSet(viewsets.ModelViewSet):
         return name
 
 
-class ChildViewSet(viewsets.ModelViewSet):
+class ChildViewSet(HouseholdViewSetMixin, viewsets.ModelViewSet):
     queryset = models.Child.objects.all()
     serializer_class = serializers.ChildSerializer
     lookup_field = "slug"
@@ -109,7 +140,7 @@ class ChildViewSet(viewsets.ModelViewSet):
     ordering = ["-birth_date", "-birth_time"]
 
 
-class DiaperChangeViewSet(viewsets.ModelViewSet):
+class DiaperChangeViewSet(HouseholdViewSetMixin, viewsets.ModelViewSet):
     queryset = models.DiaperChange.objects.all()
     serializer_class = serializers.DiaperChangeSerializer
     filterset_class = filters.DiaperChangeFilter
@@ -117,7 +148,7 @@ class DiaperChangeViewSet(viewsets.ModelViewSet):
     ordering = "-time"
 
 
-class FeedingViewSet(viewsets.ModelViewSet):
+class FeedingViewSet(HouseholdViewSetMixin, viewsets.ModelViewSet):
     queryset = models.Feeding.objects.all()
     serializer_class = serializers.FeedingSerializer
     filterset_class = filters.FeedingFilter
@@ -125,7 +156,7 @@ class FeedingViewSet(viewsets.ModelViewSet):
     ordering = "-end"
 
 
-class HeadCircumferenceViewSet(viewsets.ModelViewSet):
+class HeadCircumferenceViewSet(HouseholdViewSetMixin, viewsets.ModelViewSet):
     queryset = models.HeadCircumference.objects.all()
     serializer_class = serializers.HeadCircumferenceSerializer
     filterset_fields = ("child", "date")
@@ -133,7 +164,7 @@ class HeadCircumferenceViewSet(viewsets.ModelViewSet):
     ordering = "-date"
 
 
-class HeightViewSet(viewsets.ModelViewSet):
+class HeightViewSet(HouseholdViewSetMixin, viewsets.ModelViewSet):
     queryset = models.Height.objects.all()
     serializer_class = serializers.HeightSerializer
     filterset_fields = ("child", "date")
@@ -141,7 +172,7 @@ class HeightViewSet(viewsets.ModelViewSet):
     ordering = "-date"
 
 
-class MedicationViewSet(viewsets.ModelViewSet):
+class MedicationViewSet(HouseholdViewSetMixin, viewsets.ModelViewSet):
     queryset = models.Medication.objects.all()
     serializer_class = serializers.MedicationSerializer
     filterset_class = filters.MedicationFilter
@@ -157,7 +188,7 @@ class MedicationViewSet(viewsets.ModelViewSet):
         return name
 
 
-class NoteViewSet(viewsets.ModelViewSet):
+class NoteViewSet(HouseholdViewSetMixin, viewsets.ModelViewSet):
     queryset = models.Note.objects.all()
     serializer_class = serializers.NoteSerializer
     filterset_class = filters.NoteFilter
@@ -165,7 +196,7 @@ class NoteViewSet(viewsets.ModelViewSet):
     ordering = "-time"
 
 
-class PumpingViewSet(viewsets.ModelViewSet):
+class PumpingViewSet(HouseholdViewSetMixin, viewsets.ModelViewSet):
     queryset = models.Pumping.objects.all()
     serializer_class = serializers.PumpingSerializer
     filterset_class = filters.PumpingFilter
@@ -173,7 +204,7 @@ class PumpingViewSet(viewsets.ModelViewSet):
     ordering = "-end"
 
 
-class SleepViewSet(viewsets.ModelViewSet):
+class SleepViewSet(HouseholdViewSetMixin, viewsets.ModelViewSet):
     queryset = models.Sleep.objects.all()
     serializer_class = serializers.SleepSerializer
     filterset_class = filters.SleepFilter
@@ -181,7 +212,7 @@ class SleepViewSet(viewsets.ModelViewSet):
     ordering = "-end"
 
 
-class TagViewSet(viewsets.ModelViewSet):
+class TagViewSet(HouseholdViewSetMixin, viewsets.ModelViewSet):
     queryset = models.Tag.objects.all()
     serializer_class = serializers.TagSerializer
     lookup_field = "slug"
@@ -190,7 +221,7 @@ class TagViewSet(viewsets.ModelViewSet):
     ordering = "name"
 
 
-class TemperatureViewSet(viewsets.ModelViewSet):
+class TemperatureViewSet(HouseholdViewSetMixin, viewsets.ModelViewSet):
     queryset = models.Temperature.objects.all()
     serializer_class = serializers.TemperatureSerializer
     filterset_class = filters.TemperatureFilter
@@ -198,7 +229,7 @@ class TemperatureViewSet(viewsets.ModelViewSet):
     ordering = "-time"
 
 
-class TimerViewSet(viewsets.ModelViewSet):
+class TimerViewSet(HouseholdViewSetMixin, viewsets.ModelViewSet):
     queryset = models.Timer.objects.all()
     serializer_class = serializers.TimerSerializer
     filterset_class = filters.TimerFilter
@@ -212,7 +243,7 @@ class TimerViewSet(viewsets.ModelViewSet):
         return Response(self.serializer_class(timer).data)
 
 
-class TummyTimeViewSet(viewsets.ModelViewSet):
+class TummyTimeViewSet(HouseholdViewSetMixin, viewsets.ModelViewSet):
     queryset = models.TummyTime.objects.all()
     serializer_class = serializers.TummyTimeSerializer
     filterset_class = filters.TummyTimeFilter
@@ -220,7 +251,7 @@ class TummyTimeViewSet(viewsets.ModelViewSet):
     ordering = "-start"
 
 
-class WeightViewSet(viewsets.ModelViewSet):
+class WeightViewSet(HouseholdViewSetMixin, viewsets.ModelViewSet):
     queryset = models.Weight.objects.all()
     serializer_class = serializers.WeightSerializer
     filterset_fields = ("child", "date")
@@ -243,7 +274,7 @@ class ProfileView(views.APIView):
         return Response(serializer.data)
 
 
-class WebhookEndpointViewSet(viewsets.ModelViewSet):
+class WebhookEndpointViewSet(HouseholdViewSetMixin, viewsets.ModelViewSet):
     queryset = webhooks_models.WebhookEndpoint.objects.all()
     serializer_class = serializers.WebhookEndpointSerializer
     filterset_fields = ("active",)
@@ -257,7 +288,7 @@ class WebhookEndpointViewSet(viewsets.ModelViewSet):
         """
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        endpoint = serializer.save()
+        endpoint = serializer.save(**self.household_kwargs())
         data = dict(serializer.data, secret=endpoint.secret)
         return Response(
             data,
@@ -274,12 +305,14 @@ class CaregiverViewSet(
     viewsets.GenericViewSet,
 ):
     """
-    Caregiver accounts only. Accounts in any other role, and anything with
+    Caregiver accounts of the active household only, and only for its owner.
+    Accounts in any other role, other households' members, and anything with
     staff or superuser status, are not reachable here at all. There is no
     delete; access is withdrawn by setting `is_active` to false, the same way
     the user guide already tells an administrator to withdraw it.
     """
 
+    owner_only = True
     serializer_class = serializers.CaregiverSerializer
     filterset_fields = ("is_active",)
     ordering_fields = ("username", "date_joined")
@@ -290,6 +323,8 @@ class CaregiverViewSet(
             get_user_model()
             .objects.filter(
                 groups__name=settings.NESTURE["CAREGIVER_GROUP_NAME"],
+                memberships__household=getattr(self.request, "household", None),
+                memberships__role=Membership.CAREGIVER,
                 is_staff=False,
                 is_superuser=False,
             )

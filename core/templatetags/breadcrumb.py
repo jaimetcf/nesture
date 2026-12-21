@@ -7,7 +7,10 @@ register = template.Library()
 
 @register.inclusion_tag("core/child_quick_switch.html")
 def child_quick_switch(current_child, target_url):
-    children = Child.objects.exclude(slug=current_child.slug)
+    # Only the other children of the same household.
+    children = Child.objects.for_household(current_child.household_id).exclude(
+        slug=current_child.slug
+    )
 
     return {
         "children": children,
