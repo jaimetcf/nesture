@@ -7,6 +7,7 @@
     Microsoft Store.
 - NVM, used to install NodeJS 24.x (LTS) and NPM 11.x
 - Gulp
+- Docker, with Docker Compose, running
 - Possibly `libpq-dev`
   - This is necessary if `psycopg2` can't find an appropriate prebuilt binary.
 
@@ -90,13 +91,24 @@
 
 ## How to run Nesture
 
-1. Migrate the database
+1. Start the database
+
+   ```shell
+   docker compose up -d --wait
+   ```
+
+   This starts Postgres in Docker and waits until it is ready. Your data is kept
+   in a Docker volume. `docker compose down` stops it and keeps the data, while
+   `docker compose down -v` deletes the data. To use other settings, copy
+   `.env.example` to `.env`. See [Database](../configuration/database.md).
+
+2. Migrate the database
 
    ```shell
    gulp migrate
    ```
 
-2. Build assets and run the server
+3. Build assets and run the server
 
    ```shell
    gulp
@@ -112,7 +124,8 @@ username and password (`admin`/`admin`).
 
 ## How to test Nesture
 
-Complete the steps in [Installation](#installation) first.
+Complete the steps in [Installation](#installation) first, and start the database
+with `docker compose up -d --wait`.
 
 1. Run all tests
 

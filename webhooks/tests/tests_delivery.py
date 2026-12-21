@@ -30,6 +30,13 @@ class RecordingServerTestCase(TestCase):
 
     def setUp(self):
         call_command("migrate", verbosity=0)
+        # The delivery command closes old database connections, which would
+        # close the one holding this test's transaction.
+        closer = patch(
+            "webhooks.management.commands.deliver_webhooks.close_old_connections"
+        )
+        closer.start()
+        self.addCleanup(closer.stop)
         self.received = []
         self.status = 200
         case = self

@@ -9,6 +9,22 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17.12-alpine
+        env:
+          POSTGRES_USER: nesture
+          POSTGRES_PASSWORD: nesture
+          POSTGRES_DB: nesture
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U nesture -d nesture"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 30
+    env:
+      DATABASE_URL: postgres://nesture:nesture@127.0.0.1:5432/nesture
     strategy:
       matrix:
         python-version: ["3.10", "3.11", "3.12", "3.13", "3.14"]
