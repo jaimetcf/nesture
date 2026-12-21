@@ -1,6 +1,6 @@
 # API
 
-Baby Buddy uses the [Django REST Framework](https://www.django-rest-framework.org/)
+Nesture uses the [Django REST Framework](https://www.django-rest-framework.org/)
 (DRF) to provide a REST API.
 
 The only requirement for (most) requests is to set the `Authorization` header as
@@ -50,7 +50,7 @@ If no `Authorization` header set, or the key is not valid the API will return
 ## Schema
 
 The API schema in [OpenAPI format](https://swagger.io/specification/) can be
-found in the [`openapi-schema.yml`](https://github.com/babybuddy/babybuddy/tree/master/openapi-schema.yml)
+found in the [`openapi-schema.yml`](https://github.com/jaimetcf/nesture/tree/master/openapi-schema.yml)
 file in the project root. A live version is also available at the `/api/schema` path of
 a running instance.
 
@@ -306,7 +306,7 @@ the requested ID does not exist).
 
 ## App Data
 
-An application that works with Baby Buddy sometimes needs to keep something of
+An application that works with Nesture sometimes needs to keep something of
 its own about a child: a schedule it worked out, or a setting shared between the
 devices it runs on. That is not an entry, and kept as a note it would show up
 wherever notes do. `/api/app-data/` is the place for it instead. App data is
@@ -317,7 +317,7 @@ Each entry belongs to one child and is named by `app`, the application's own
 name, and `key`. Both are slugs: letters, numbers, `-` and `_`. There is one
 entry for each child, app and key. `value` can be any JSON value -- an object, a
 list, a string, a number -- of up to 64 KiB, measured as compact UTF-8 JSON.
-Baby Buddy stores it as it is and does not look inside.
+Nesture stores it as it is and does not look inside.
 
 ```shell
 curl -X POST https://[...]/api/app-data/ \

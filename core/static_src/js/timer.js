@@ -1,4 +1,4 @@
-/* Baby Buddy Timer
+/* Nesture Timer
  *
  * Uses a supplied ID to run a timer. The element using the ID must have
  * three children with the following classes:
@@ -6,7 +6,7 @@
  *  * timer-minutes
  *  * timer-hours
  */
-BabyBuddy.Timer = (function ($) {
+Nesture.Timer = (function ($) {
   // How often to check the server for changes made in other sessions.
   var STATUS_INTERVAL = 30000;
 

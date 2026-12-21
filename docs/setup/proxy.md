@@ -1,7 +1,7 @@
 # Proxy
 
-Configuring Baby Buddy to run behind a proxy may require some additional configuration
-depending on the individual proxy configuration. Baby Buddy's environment variables for
+Configuring Nesture to run behind a proxy may require some additional configuration
+depending on the individual proxy configuration. Nesture's environment variables for
 configuration should allow most proxy setups to work, but it may require some testing
 and tweaking of settings.
 
@@ -10,16 +10,16 @@ and tweaking of settings.
 ### [`CSRF_TRUSTED_ORIGINS`](../configuration/security.md#csrf_trusted_origins)
 
 [Cross Site Request Forgery](https://owasp.org/www-community/attacks/csrf) protection is
-an important way to prevent malicious users from sending fake requests to Baby Buddy to
+an important way to prevent malicious users from sending fake requests to Nesture to
 read, alter, or destroy data.
 
-To protect against this threat Baby Buddy checks the `Origin` header of certain requests
+To protect against this threat Nesture checks the `Origin` header of certain requests
 to ensure that it matches a "trusted" origin for the application. If the origin and host
 are the same CSRF will pass without any extra configuration but if the two are different
 the origin must be in `CSRF_TRUSTED_ORIGINS` to pass.
 
-For example if Baby Buddy is configured in a container with a private network and a host
-`babybuddy` that is exposed publicly by a proxy (e.g., nginx) at the address
+For example if Nesture is configured in a container with a private network and a host
+`nesture` that is exposed publicly by a proxy (e.g., nginx) at the address
 `https://baby.example.com` then form submissions from browsers will have an `Origin` of
 `https://baby.example.com` that _does not match_ the host `babybudy`. This will cause a
 CSRF error and the request will be rejected with a `403 Forbidden` error. To support
@@ -35,15 +35,15 @@ CSRF_TRUSTED_ORIGINS=https://baby.example.com,https://baby.example.org
 
 ### [`SECURE_PROXY_SSL_HEADER`](../configuration/security.md#secure_proxy_ssl_header)
 
-If Baby Buddy is configured behind a standard HTTP proxy requests will always been seen
+If Nesture is configured behind a standard HTTP proxy requests will always been seen
 as insecure even if the exposed public connection uses HTTPS between the client and
 proxy.
 
-To address this most proxies can be configured to pass a special header to Baby Buddy
+To address this most proxies can be configured to pass a special header to Nesture
 indicating the scheme used by the original request. [`X-Forwarded-Proto`](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/X-Forwarded-Proto)
 is a common standard header for this feature and it is currently the only header
-supported by Baby Buddy. To use this feature the `SECURE_PROXY_SSL_HEADER` environment
-variable to `True` and Baby Buddy will consider the scheme indicated by the
+supported by Nesture. To use this feature the `SECURE_PROXY_SSL_HEADER` environment
+variable to `True` and Nesture will consider the scheme indicated by the
 `X-Forwarded-Proto` header to be the scheme used for the request.
 
 **Additional Resources**

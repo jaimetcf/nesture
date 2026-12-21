@@ -1,6 +1,6 @@
 # Login QR code
 
-Baby Buddy can hand a device everything it needs to talk to your instance in a
+Nesture can hand a device everything it needs to talk to your instance in a
 single QR code, so a companion app can be paired by scanning instead of by
 copying an API key around by hand. The code authenticates as one user, so what it
 carries is that user's [API token](api.md#authentication).
@@ -15,11 +15,11 @@ things for the logged in user:
 
 ## What the code contains
 
-The QR code holds a single line of text: the literal prefix `BABYBUDDY-LOGIN:`
+The QR code holds a single line of text: the literal prefix `NESTURE-LOGIN:`
 followed by a JSON object.
 
 ```text
-BABYBUDDY-LOGIN:{"url": "https://baby.example.com/", "api_key": "2h23807gd72h7hop382p98hd823dw3g665g56", "session_cookies": {}}
+NESTURE-LOGIN:{"url": "https://baby.example.com/", "api_key": "2h23807gd72h7hop382p98hd823dw3g665g56", "session_cookies": {}}
 ```
 
 | Field             | Type   | Description                                                                                                                             |
@@ -38,9 +38,9 @@ import json
 import urllib.request
 from urllib.parse import urljoin
 
-raw = "BABYBUDDY-LOGIN:{...}"
+raw = "NESTURE-LOGIN:{...}"
 prefix, _, payload = raw.partition(":")
-assert prefix == "BABYBUDDY-LOGIN", "not a Baby Buddy login code"
+assert prefix == "NESTURE-LOGIN", "not a Nesture login code"
 config = json.loads(payload)
 
 request = urllib.request.Request(
@@ -54,7 +54,7 @@ From there every endpoint listed in the [API documentation](api.md) is reachable
 with the same access as the user the token belongs to.
 
 `session_cookies` is only populated for the Home Assistant ingress setup, where
-the ingress service is what terminates the connection to Baby Buddy. An app handed
+the ingress service is what terminates the connection to Nesture. An app handed
 those cookies has to replay them on every request:
 
 ```python
@@ -70,7 +70,7 @@ if config["session_cookies"]:
 `url` is assembled from the request that rendered the page rather than from a
 setting of its own, so it is the host the user is browsing through. That is
 usually what a device on the same network needs, but it does mean the request has
-to arrive with the right details when Baby Buddy sits behind something else:
+to arrive with the right details when Nesture sits behind something else:
 
 - [Proxy configuration](setup/proxy.md) — including
   `SECURE_PROXY_SSL_HEADER`, which decides whether the code says `https`.
@@ -88,5 +88,5 @@ The code is a credential, so treat it like the token inside it.
 - **Regenerate** on the same page deletes the token and issues a new one. Every
   code generated before that stops working, and so does anything else using the
   old token.
-- `api_key` is sent in a header, so serve Baby Buddy over `https` before pairing
+- `api_key` is sent in a header, so serve Nesture over `https` before pairing
   anything that is not on the same machine.

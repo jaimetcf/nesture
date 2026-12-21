@@ -1,9 +1,9 @@
 # Architecture
 
-This is a high level view of Baby Buddy: its main components, what each one does,
+This is a high level view of Nesture: its main components, what each one does,
 and how information moves between them.
 
-Baby Buddy is a single [Django](https://www.djangoproject.com/) application. It
+Nesture is a single [Django](https://www.djangoproject.com/) application. It
 renders its web pages on the server, exposes a REST API, and stores everything in
 one relational database. The only optional second process is the webhook delivery
 worker.
@@ -22,7 +22,7 @@ flowchart TB
 
     proxy["Reverse proxy or ingress<br/>(optional)"]
 
-    subgraph django["Baby Buddy (Django application)"]
+    subgraph django["Nesture (Django application)"]
         static["Static file serving<br/>WhiteNoise"]
         middleware["Request pipeline<br/>sessions, CSRF, login, lockout,<br/>language, time zone, access expiry"]
         web["Web UI<br/>core, dashboard, reports,<br/>accounts"]
@@ -140,7 +140,7 @@ If there is no reverse proxy, clients connect to the application server
   - **External login:** An authentication proxy can sign users in. With
     `REVERSE_PROXY_AUTH`, clients must not be able to reach the application
     server directly, or they could forge the user header.
-  - **Home Assistant:** Ingress opens Baby Buddy inside its interface.
+  - **Home Assistant:** Ingress opens Nesture inside its interface.
   - **Operations:** Depending on its configuration, it can share one address
     between applications, buffer slow clients and limit request size or rate.
 
@@ -168,7 +168,7 @@ If there is no reverse proxy, clients connect to the application server
 - **Inputs:** HTTP requests, cookies and headers.
 - **Outputs:** A request with a user, language and time zone attached, or a
   rejection.
-- **Code:** `babybuddy/middleware.py`, `babybuddy/settings/base.py`
+- **Code:** `nesture/middleware.py`, `nesture/settings/base.py`
 
 ### Web UI
 
@@ -179,7 +179,7 @@ If there is no reverse proxy, clients connect to the application server
   | `core`      | Lists and forms for children, entries, measurements, tags, timers; timeline |
   | `dashboard` | Per-child summary cards                                                     |
   | `reports`   | Charts of trends and patterns, including growth percentiles                 |
-  | `babybuddy` | Login, password reset, users, per-user settings, site settings, QR code     |
+  | `nesture`   | Login, password reset, users, per-user settings, site settings, QR code     |
 
 - **Inputs:** Authenticated requests and form data.
 - **Outputs:** HTML pages, redirects, saved records.
@@ -211,7 +211,7 @@ If there is no reverse proxy, clients connect to the application server
   feeding periods. It calculates durations and the nap flag on save.
 - **Inputs:** Data from forms, serializers and imports.
 - **Outputs:** Validation errors, database rows, save and delete signals.
-- **Code:** `core/models.py`, `babybuddy/models.py`
+- **Code:** `core/models.py`, `nesture/models.py`
 
 ### Webhook event recorder
 

@@ -54,7 +54,6 @@ theme:
   logo: assets/images/logo.svg
   palette:
     scheme: slate
-repo_name: babybuddy/babybuddy
-repo_url: https://github.com/babybuddy/babybuddy
-site_name: Baby Buddy Documentation
-site_url: https://docs.baby-buddy.net
+repo_name: jaimetcf/nesture
+repo_url: https://github.com/jaimetcf/nesture
+site_name: Nesture Documentation

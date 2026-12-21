@@ -96,7 +96,7 @@ class WebhookSignalTestCase(TestCase):
             set(apps.get_app_config("core").get_models()) & watched,
         )
 
-    def test_the_type_uses_the_name_the_rest_of_baby_buddy_uses(self):
+    def test_the_type_uses_the_name_the_rest_of_nesture_uses(self):
         # Not `Meta.model_name`, which runs words together. The record kinds
         # have a name of their own and the rest of the code speaks it.
         models.HeadCircumference.objects.create(

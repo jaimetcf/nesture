@@ -2,4 +2,4 @@
 
 python manage.py migrate
 
-gunicorn babybuddy.wsgi:application --timeout 30 --log-file -
+gunicorn nesture.wsgi:application --timeout 30 --log-file -

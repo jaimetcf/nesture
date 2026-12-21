@@ -1,10 +1,13 @@
 # MCP Server
 
-Baby Buddy has a [Model Context Protocol](https://modelcontextprotocol.io) (MCP)
-server that lets AI assistants — like Claude Desktop — log and query Baby Buddy
-data using natural language. Ask your assistant to record a feeding, check last
-night's sleep, or summarize the day, and it reads and writes through Baby Buddy's
-[API](api.md).
+Baby Buddy, the project Nesture is based on, has a
+[Model Context Protocol](https://modelcontextprotocol.io) (MCP) server that lets
+AI assistants, like Claude Desktop, log and query data using natural language
+through the [API](api.md).
+
+!!! warning
+
+    The server is a separate project and has not been tested with Nesture.
 
 The server lives in its own repository:
 [**babybuddy/babybuddy-mcp**](https://github.com/babybuddy/babybuddy-mcp).
@@ -26,7 +29,7 @@ delete operations where applicable:
 
 ## Setup
 
-The MCP server connects to a running Baby Buddy instance and authenticates with an
+The MCP server connects to a running Nesture instance and authenticates with an
 API token. Generate a token from the User Settings page of the user the assistant
 should act as (see [Authentication](api.md#authentication)).
 

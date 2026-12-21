@@ -16,7 +16,7 @@ from django.utils.translation import gettext_lazy as _
 from taggit.managers import TaggableManager as TaggitTaggableManager
 from taggit.models import GenericTaggedItemBase, TagBase
 
-from babybuddy.site_settings import NapSettings, FeedingSettings
+from nesture.site_settings import NapSettings, FeedingSettings
 from core.utils import random_color, timezone_aware_duration
 
 
@@ -931,7 +931,7 @@ class AppData(models.Model):
     through the API and the admin area and are shown nowhere else.
 
     Each application writes under its own ``app`` name, and a ``key`` holds
-    one value for one child. Baby Buddy does not look inside the value.
+    one value for one child. Nesture does not look inside the value.
     """
 
     model_name = "app_data"

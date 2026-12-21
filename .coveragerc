@@ -1,12 +1,12 @@
 [run]
 omit =
     */migrations/*
-    babybuddy/management/*
-    babybuddy/settings/*
-    babybuddy/wsgi.py
+    nesture/management/*
+    nesture/settings/*
+    nesture/wsgi.py
 source =
     api
-    babybuddy
+    nesture
     core
     dashboard
     reports

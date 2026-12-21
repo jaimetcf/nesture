@@ -1,10 +1,10 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: Baby Buddy\n"
+"Project-Id-Version: Nesture\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-16 06:26+0000\n"
 "PO-Revision-Date: 2026-12-16 06:26+0000\n"
-"Last-Translator: Baby Buddy contributors\n"
+"Last-Translator: Nesture contributors\n"
 "Language-Team: Indonesian\n"
 "Language: id\n"
 "MIME-Version: 1.0\n"
@@ -13,20 +13,20 @@ msgstr ""
 "Plural-Forms: nplurals=1; plural=0;\n"
 "X-Generator: POEditor.com\n"
 
-#: api/authentication.py:15 babybuddy/middleware.py:260
+#: api/authentication.py:15 nesture/middleware.py:260
 msgid "Your access has expired."
 msgstr "Akses Anda telah berakhir."
 
-#: babybuddy/admin.py:12 babybuddy/admin.py:13
-#: babybuddy/templates/babybuddy/nav-dropdown.html:345
-#: babybuddy/templates/babybuddy/nav-dropdown.html:358
-#: babybuddy/templates/babybuddy/user_settings_form.html:8
-#: babybuddy/templates/dbsettings/site_settings.html:8
+#: nesture/admin.py:12 nesture/admin.py:13
+#: nesture/templates/nesture/nav-dropdown.html:345
+#: nesture/templates/nesture/nav-dropdown.html:358
+#: nesture/templates/nesture/user_settings_form.html:8
+#: nesture/templates/dbsettings/site_settings.html:8
 msgid "Settings"
 msgstr "Pengaturan"
 
-#: babybuddy/admin.py:17 babybuddy/templates/babybuddy/nav-dropdown.html:110
-#: babybuddy/templates/babybuddy/user_settings_form.html:60
+#: nesture/admin.py:17 nesture/templates/nesture/nav-dropdown.html:110
+#: nesture/templates/nesture/user_settings_form.html:60
 #: dashboard/templates/dashboard/child.html:4
 #: dashboard/templates/dashboard/child.html:11
 #: dashboard/templates/dashboard/child_button_group.html:8
@@ -35,19 +35,19 @@ msgstr "Pengaturan"
 msgid "Dashboard"
 msgstr "Dasbor"
 
-#: babybuddy/forms.py:16 babybuddy/templates/babybuddy/user_list.html:20
+#: nesture/forms.py:16 nesture/templates/nesture/user_list.html:20
 msgid "Read only"
 msgstr "Hanya baca"
 
-#: babybuddy/forms.py:17
+#: nesture/forms.py:17
 msgid "Restricts user to viewing data only."
 msgstr "Membatasi pengguna agar hanya dapat melihat data."
 
-#: babybuddy/forms.py:21 babybuddy/templates/babybuddy/user_list.html:21
+#: nesture/forms.py:21 nesture/templates/nesture/user_list.html:21
 msgid "Caregiver"
 msgstr "Pengasuh"
 
-#: babybuddy/forms.py:23
+#: nesture/forms.py:23
 msgid ""
 "Allows adding and editing care entries (feedings, diaper changes, sleep, "
 "timers, medication, temperature, weight, notes and tummy time) for every "
@@ -60,31 +60,31 @@ msgstr ""
 "mengakses fitur pemompaan ASI, tinggi badan, IMT, lingkar kepala, "
 "pengelolaan pengguna, atau pengaturan."
 
-#: babybuddy/forms.py:31 babybuddy/models.py:139
+#: nesture/forms.py:31 nesture/models.py:139
 msgid "Access expires"
 msgstr "Akses berakhir pada"
 
-#: babybuddy/forms.py:33 babybuddy/models.py:136
+#: nesture/forms.py:33 nesture/models.py:136
 msgid ""
 "Optional. After this time the user can no longer sign in or use the API."
 msgstr ""
 "Opsional. Setelah waktu ini, pengguna tidak dapat lagi masuk atau "
 "menggunakan API."
 
-#: babybuddy/forms.py:74
+#: nesture/forms.py:74
 msgid "A user cannot be both read only and caregiver."
 msgstr ""
 "Pengguna dengan akses hanya baca tidak dapat sekaligus menjadi pengasuh."
 
-#: babybuddy/forms.py:79
+#: nesture/forms.py:79
 msgid "A user cannot be both staff and caregiver."
 msgstr "Pengguna tidak dapat menjadi staf sekaligus pengasuh."
 
-#: babybuddy/models.py:20
+#: nesture/models.py:20
 msgid "Refresh rate"
 msgstr "Kecepatan penyegaran"
 
-#: babybuddy/models.py:22
+#: nesture/models.py:22
 msgid ""
 "If supported by browser, the dashboard will only refresh when visible, and "
 "also when receiving focus."
@@ -92,199 +92,199 @@ msgstr ""
 "Jika didukung oleh browser, dashboard hanya akan menyegarkan saat terlihat, "
 "dan juga saat menerima fokus."
 
-#: babybuddy/models.py:28
+#: nesture/models.py:28
 msgid "disabled"
 msgstr "dinonaktifkan"
 
-#: babybuddy/models.py:31 babybuddy/models.py:36 babybuddy/models.py:41
-#: babybuddy/models.py:46 babybuddy/models.py:51 babybuddy/models.py:56
-#: babybuddy/models.py:61 babybuddy/models.py:66
+#: nesture/models.py:31 nesture/models.py:36 nesture/models.py:41
+#: nesture/models.py:46 nesture/models.py:51 nesture/models.py:56
+#: nesture/models.py:61 nesture/models.py:66
 #, python-format
 msgid "%(minutes)d minute"
 msgid_plural "%(minutes)d minutes"
 msgstr[0] "%(minutes)d menit"
 
-#: babybuddy/models.py:72
+#: nesture/models.py:72
 msgid "Hide Empty Dashboard Cards"
 msgstr "Sembunyikan Kartu Dashboard Kosong"
 
-#: babybuddy/models.py:75
+#: nesture/models.py:75
 msgid "Hide data older than"
 msgstr "Sembunyikan data lebih lama dari"
 
-#: babybuddy/models.py:77
+#: nesture/models.py:77
 msgid "This setting controls which data will be shown in the dashboard."
 msgstr ""
 "Pengaturan ini mengontrol data mana yang akan ditampilkan di dashboard."
 
-#: babybuddy/models.py:83
+#: nesture/models.py:83
 msgid "show all data"
 msgstr "tampilkan semua data"
 
-#: babybuddy/models.py:86 babybuddy/models.py:90 babybuddy/models.py:94
+#: nesture/models.py:86 nesture/models.py:90 nesture/models.py:94
 #, python-format
 msgid "%(days)d day"
 msgid_plural "%(days)d days"
 msgstr[0] "%(days)d hari"
 
-#: babybuddy/models.py:98 babybuddy/models.py:102
+#: nesture/models.py:98 nesture/models.py:102
 #, python-format
 msgid "%(weeks)d week"
 msgid_plural "%(weeks)d weeks"
 msgstr[0] "%(weeks)d minggu"
 
-#: babybuddy/models.py:110
+#: nesture/models.py:110
 msgid "Language"
 msgstr "Bahasa"
 
-#: babybuddy/models.py:118
+#: nesture/models.py:118
 msgid "Timezone"
 msgstr "Zona waktu"
 
-#: babybuddy/models.py:122 babybuddy/models.py:123 babybuddy/models.py:124
-#: babybuddy/models.py:125 babybuddy/models.py:126
+#: nesture/models.py:122 nesture/models.py:123 nesture/models.py:124
+#: nesture/models.py:125 nesture/models.py:126
 #, python-format
 msgid "%(count)d Per Page"
 msgstr "%(count)d per Halaman"
 
-#: babybuddy/models.py:127
+#: nesture/models.py:127
 msgid "Show All"
 msgstr "Tampilkan Semua"
 
-#: babybuddy/models.py:130
+#: nesture/models.py:130
 msgid "Items Per Page"
 msgstr "Item per Halaman"
 
-#: babybuddy/models.py:143
+#: nesture/models.py:143
 #, python-brace-format
 msgid "{user}'s Settings"
 msgstr "Pengaturan {user}"
 
-#: babybuddy/settings/base.py:195
+#: nesture/settings/base.py:195
 msgid "Arabic"
 msgstr "Bahasa Arab"
 
-#: babybuddy/settings/base.py:196
+#: nesture/settings/base.py:196
 msgid "Brazilian Portuguese"
 msgstr "Portugis Brasil"
 
-#: babybuddy/settings/base.py:197
+#: nesture/settings/base.py:197
 msgid "Catalan"
 msgstr "Katalan"
 
-#: babybuddy/settings/base.py:198
+#: nesture/settings/base.py:198
 msgid "Croatian"
 msgstr "Kroasia"
 
-#: babybuddy/settings/base.py:199
+#: nesture/settings/base.py:199
 msgid "Czech"
 msgstr "Ceko"
 
-#: babybuddy/settings/base.py:200
+#: nesture/settings/base.py:200
 msgid "Chinese (simplified)"
 msgstr "Bahasa Mandarin (Sederhana)"
 
-#: babybuddy/settings/base.py:201
+#: nesture/settings/base.py:201
 msgid "Chinese (traditional)"
 msgstr "Bahasa Tionghoa (Tradisional)"
 
-#: babybuddy/settings/base.py:202
+#: nesture/settings/base.py:202
 msgid "Chinese (Taiwan)"
 msgstr "Bahasa Tionghoa (Taiwan)"
 
-#: babybuddy/settings/base.py:203
+#: nesture/settings/base.py:203
 msgid "Danish"
 msgstr "Denmark"
 
-#: babybuddy/settings/base.py:204
+#: nesture/settings/base.py:204
 msgid "Dutch"
 msgstr "Belanda"
 
-#: babybuddy/settings/base.py:205
+#: nesture/settings/base.py:205
 msgid "English (US)"
 msgstr "Inggris (AS)"
 
-#: babybuddy/settings/base.py:206
+#: nesture/settings/base.py:206
 msgid "English (UK)"
 msgstr "Inggris (Britania Raya)"
 
-#: babybuddy/settings/base.py:207
+#: nesture/settings/base.py:207
 msgid "French"
 msgstr "Prancis"
 
-#: babybuddy/settings/base.py:208
+#: nesture/settings/base.py:208
 msgid "Finnish"
 msgstr "Finlandia"
 
-#: babybuddy/settings/base.py:209
+#: nesture/settings/base.py:209
 msgid "German"
 msgstr "Jerman"
 
-#: babybuddy/settings/base.py:210
+#: nesture/settings/base.py:210
 msgid "Hebrew"
 msgstr "Ibrani"
 
-#: babybuddy/settings/base.py:211
+#: nesture/settings/base.py:211
 msgid "Hungarian"
 msgstr "Hongaria"
 
-#: babybuddy/settings/base.py:212
+#: nesture/settings/base.py:212
 msgid "Indonesian"
 msgstr "Bahasa Indonesia"
 
-#: babybuddy/settings/base.py:213
+#: nesture/settings/base.py:213
 msgid "Italian"
 msgstr "Italia"
 
-#: babybuddy/settings/base.py:214
+#: nesture/settings/base.py:214
 msgid "Korean"
 msgstr "Korea"
 
-#: babybuddy/settings/base.py:215
+#: nesture/settings/base.py:215
 msgid "Japanese"
 msgstr "Jepang"
 
-#: babybuddy/settings/base.py:216
+#: nesture/settings/base.py:216
 msgid "Norwegian Bokmål"
 msgstr "Bahasa Norwegia Bokmål"
 
-#: babybuddy/settings/base.py:217
+#: nesture/settings/base.py:217
 msgid "Polish"
 msgstr "Polandia"
 
-#: babybuddy/settings/base.py:218
+#: nesture/settings/base.py:218
 msgid "Portuguese"
 msgstr "Portugis"
 
-#: babybuddy/settings/base.py:219
+#: nesture/settings/base.py:219
 msgid "Russian"
 msgstr "Rusia"
 
-#: babybuddy/settings/base.py:220
+#: nesture/settings/base.py:220
 msgid "Serbian"
 msgstr "Serbia"
 
-#: babybuddy/settings/base.py:221
+#: nesture/settings/base.py:221
 msgid "Spanish"
 msgstr "Spanyol"
 
-#: babybuddy/settings/base.py:222
+#: nesture/settings/base.py:222
 msgid "Swedish"
 msgstr "Swedia"
 
-#: babybuddy/settings/base.py:223
+#: nesture/settings/base.py:223
 msgid "Turkish"
 msgstr "Turki"
 
-#: babybuddy/settings/base.py:224
+#: nesture/settings/base.py:224
 msgid "Ukrainian"
 msgstr "Ukraina"
 
-#: babybuddy/site_settings.py:25
+#: nesture/site_settings.py:25
 msgid "Default minimum nap start time"
 msgstr "Waktu mulai tidur siang paling awal secara default"
 
-#: babybuddy/site_settings.py:27
+#: nesture/site_settings.py:27
 msgid ""
 "The minimum default time that a sleep entry is consider a nap. If set the "
 "nap property will be preselected if the start time is within the bounds."
@@ -293,11 +293,11 @@ msgstr ""
 "tidur siang. Jika diatur, opsi tidur siang akan dipilih secara otomatis "
 "apabila waktu mulai berada dalam rentang yang ditentukan."
 
-#: babybuddy/site_settings.py:33
+#: nesture/site_settings.py:33
 msgid "Default maximum nap start time"
 msgstr "Waktu mulai tidur siang paling akhir secara default"
 
-#: babybuddy/site_settings.py:35
+#: nesture/site_settings.py:35
 msgid ""
 "The maximum default time that a sleep entry is consider a nap. If set the "
 "nap property will be preselected if the start time is within the bounds."
@@ -306,75 +306,75 @@ msgstr ""
 "tidur siang. Jika diatur, opsi tidur siang akan dipilih secara otomatis "
 "apabila waktu mulai berada dalam rentang yang ditentukan."
 
-#: babybuddy/site_settings.py:49
+#: nesture/site_settings.py:49
 msgid "Time diff between feedings based on end"
 msgstr "Selisih waktu antarsesi pemberian makan berdasarkan waktu selesai"
 
-#: babybuddy/site_settings.py:51
+#: nesture/site_settings.py:51
 msgid ""
 "Use feeding end instead of start time for displaying time between feedings"
 msgstr ""
 "Gunakan waktu selesai pemberian makan alih-alih waktu mulai untuk "
 "menampilkan jarak waktu antarsesi pemberian makan"
 
-#: babybuddy/templates/admin/base_site.html:4
-#: babybuddy/templates/admin/base_site.html:8
-#: babybuddy/templates/babybuddy/nav-dropdown.html:363
+#: nesture/templates/admin/base_site.html:4
+#: nesture/templates/admin/base_site.html:8
+#: nesture/templates/nesture/nav-dropdown.html:363
 msgid "Database Admin"
 msgstr "Admin Basis Data"
 
-#: babybuddy/templates/babybuddy/base.html:50
+#: nesture/templates/nesture/base.html:50
 msgid "Home"
 msgstr "Beranda"
 
-#: babybuddy/templates/babybuddy/filter.html:20
+#: nesture/templates/nesture/filter.html:20
 msgid "Filter"
 msgstr "Filter"
 
-#: babybuddy/templates/babybuddy/filter.html:21
+#: nesture/templates/nesture/filter.html:21
 msgid "Reset"
 msgstr "Atur Ulang"
 
-#: babybuddy/templates/babybuddy/filter.html:32
+#: nesture/templates/nesture/filter.html:32
 msgid "Filters"
 msgstr "Filter"
 
-#: babybuddy/templates/babybuddy/form.html:19
-#: babybuddy/templates/babybuddy/user_settings_form.html:90
+#: nesture/templates/nesture/form.html:19
+#: nesture/templates/nesture/user_settings_form.html:90
 msgid "Submit"
 msgstr "Kirim"
 
-#: babybuddy/templates/babybuddy/messages.html:19
-#: babybuddy/templates/babybuddy/messages.html:24
-#: babybuddy/templates/babybuddy/user_settings_form.html:18
-#: babybuddy/templates/babybuddy/user_settings_form.html:23
+#: nesture/templates/nesture/messages.html:19
+#: nesture/templates/nesture/messages.html:24
+#: nesture/templates/nesture/user_settings_form.html:18
+#: nesture/templates/nesture/user_settings_form.html:23
 msgid "Error"
 msgstr "Kesalahan"
 
-#: babybuddy/templates/babybuddy/messages.html:25
-#: babybuddy/templates/babybuddy/user_settings_form.html:23
+#: nesture/templates/nesture/messages.html:25
+#: nesture/templates/nesture/user_settings_form.html:23
 msgid "Some fields have errors. See below for details."
 msgstr "Beberapa kolom berisi kesalahan. Lihat detailnya di bawah ini."
 
-#: babybuddy/templates/babybuddy/nav-dropdown.html:50 core/models.py:307
+#: nesture/templates/nesture/nav-dropdown.html:50 core/models.py:307
 #: core/models.py:311
 msgid "Diaper Change"
 msgstr "Penggantian Popok"
 
-#: babybuddy/templates/babybuddy/nav-dropdown.html:56
-#: babybuddy/templates/babybuddy/nav-dropdown.html:265 core/models.py:380
+#: nesture/templates/nesture/nav-dropdown.html:56
+#: nesture/templates/nesture/nav-dropdown.html:265 core/models.py:380
 #: core/models.py:384 core/templates/core/timer_detail.html:34
 msgid "Feeding"
 msgstr "Makanan"
 
-#: babybuddy/templates/babybuddy/nav-dropdown.html:60
-#: babybuddy/templates/babybuddy/nav-dropdown.html:271
+#: nesture/templates/nesture/nav-dropdown.html:60
+#: nesture/templates/nesture/nav-dropdown.html:271
 msgid "Bottle Feeding"
 msgstr "Pemberian Susu dengan Botol"
 
-#: babybuddy/templates/babybuddy/nav-dropdown.html:66
-#: babybuddy/templates/babybuddy/nav-dropdown.html:277
-#: babybuddy/templates/babybuddy/nav-dropdown.html:283 core/models.py:859
+#: nesture/templates/nesture/nav-dropdown.html:66
+#: nesture/templates/nesture/nav-dropdown.html:277
+#: nesture/templates/nesture/nav-dropdown.html:283 core/models.py:859
 #: core/models.py:888 core/templates/core/medication_confirm_delete.html:8
 #: core/templates/core/medication_form.html:12
 #: core/templates/core/medication_list.html:4
@@ -383,8 +383,8 @@ msgstr "Pemberian Susu dengan Botol"
 msgid "Medication"
 msgstr "Obat"
 
-#: babybuddy/templates/babybuddy/nav-dropdown.html:72
-#: babybuddy/templates/babybuddy/nav-dropdown.html:290 core/models.py:544
+#: nesture/templates/nesture/nav-dropdown.html:72
+#: nesture/templates/nesture/nav-dropdown.html:290 core/models.py:544
 #: core/models.py:545 core/models.py:548
 #: core/templates/core/pumping_confirm_delete.html:8
 #: core/templates/core/pumping_form.html:12
@@ -397,15 +397,15 @@ msgstr "Obat"
 msgid "Pumping"
 msgstr "Pemompaan ASI"
 
-#: babybuddy/templates/babybuddy/nav-dropdown.html:78
-#: babybuddy/templates/babybuddy/nav-dropdown.html:152 core/models.py:489
+#: nesture/templates/nesture/nav-dropdown.html:78
+#: nesture/templates/nesture/nav-dropdown.html:152 core/models.py:489
 #: core/models.py:503 core/models.py:507 core/templates/core/note_list.html:29
 msgid "Note"
 msgstr "Catatan"
 
-#: babybuddy/templates/babybuddy/nav-dropdown.html:84
-#: babybuddy/templates/babybuddy/nav-dropdown.html:302
-#: babybuddy/templates/babybuddy/welcome.html:47 core/models.py:588
+#: nesture/templates/nesture/nav-dropdown.html:84
+#: nesture/templates/nesture/nav-dropdown.html:302
+#: nesture/templates/nesture/welcome.html:47 core/models.py:588
 #: core/models.py:589 core/models.py:592
 #: core/templates/core/sleep_confirm_delete.html:8
 #: core/templates/core/sleep_form.html:12 core/templates/core/sleep_list.html:4
@@ -414,9 +414,9 @@ msgstr "Catatan"
 msgid "Sleep"
 msgstr "Tidur"
 
-#: babybuddy/templates/babybuddy/nav-dropdown.html:90
-#: babybuddy/templates/babybuddy/nav-dropdown.html:314
-#: babybuddy/templates/babybuddy/welcome.html:57 core/models.py:753
+#: nesture/templates/nesture/nav-dropdown.html:90
+#: nesture/templates/nesture/nav-dropdown.html:314
+#: nesture/templates/nesture/welcome.html:57 core/models.py:753
 #: core/models.py:754 core/models.py:757
 #: core/templates/core/timer_detail.html:55
 #: core/templates/core/tummytime_confirm_delete.html:8
@@ -427,15 +427,15 @@ msgstr "Tidur"
 msgid "Tummy Time"
 msgstr "Tummy Time"
 
-#: babybuddy/templates/babybuddy/nav-dropdown.html:116
+#: nesture/templates/nesture/nav-dropdown.html:116
 #: core/templates/timeline/timeline.html:4
 #: core/templates/timeline/timeline.html:7
 #: dashboard/templates/dashboard/child_button_group.html:13
 msgid "Timeline"
 msgstr "Linimasa"
 
-#: babybuddy/templates/babybuddy/nav-dropdown.html:126
-#: babybuddy/templates/babybuddy/nav-dropdown.html:133 core/models.py:236
+#: nesture/templates/nesture/nav-dropdown.html:126
+#: nesture/templates/nesture/nav-dropdown.html:133 core/models.py:236
 #: core/templates/core/child_confirm_delete.html:8
 #: core/templates/core/child_detail.html:6
 #: core/templates/core/child_form.html:12 core/templates/core/child_list.html:4
@@ -445,7 +445,7 @@ msgstr "Linimasa"
 msgid "Children"
 msgstr "Anak-anak"
 
-#: babybuddy/templates/babybuddy/nav-dropdown.html:139 core/models.py:174
+#: nesture/templates/nesture/nav-dropdown.html:139 core/models.py:174
 #: core/models.py:235 core/models.py:276 core/models.py:333 core/models.py:403
 #: core/models.py:435 core/models.py:487 core/models.py:516 core/models.py:564
 #: core/models.py:618 core/models.py:652 core/models.py:728 core/models.py:777
@@ -465,7 +465,7 @@ msgstr "Anak-anak"
 msgid "Child"
 msgstr "Anak"
 
-#: babybuddy/templates/babybuddy/nav-dropdown.html:146 core/models.py:180
+#: nesture/templates/nesture/nav-dropdown.html:146 core/models.py:180
 #: core/models.py:299 core/models.py:370 core/models.py:411 core/models.py:441
 #: core/models.py:504 core/models.py:536 core/models.py:579 core/models.py:626
 #: core/models.py:745 core/models.py:783 core/models.py:852
@@ -475,11 +475,11 @@ msgstr "Anak"
 msgid "Notes"
 msgstr "Catatan"
 
-#: babybuddy/templates/babybuddy/nav-dropdown.html:164
+#: nesture/templates/nesture/nav-dropdown.html:164
 msgid "Measurements"
 msgstr "Pengukuran"
 
-#: babybuddy/templates/babybuddy/nav-dropdown.html:171 core/models.py:176
+#: nesture/templates/nesture/nav-dropdown.html:171 core/models.py:176
 #: core/models.py:188 core/models.py:189 core/models.py:192
 #: core/templates/core/bmi_confirm_delete.html:8
 #: core/templates/core/bmi_form.html:12 core/templates/core/bmi_list.html:4
@@ -491,11 +491,11 @@ msgstr "Pengukuran"
 msgid "BMI"
 msgstr "IMT"
 
-#: babybuddy/templates/babybuddy/nav-dropdown.html:177
+#: nesture/templates/nesture/nav-dropdown.html:177
 msgid "BMI entry"
 msgstr "Catatan IMT"
 
-#: babybuddy/templates/babybuddy/nav-dropdown.html:184 core/models.py:406
+#: nesture/templates/nesture/nav-dropdown.html:184 core/models.py:406
 #: core/models.py:419 core/models.py:420 core/models.py:423
 #: core/templates/core/head_circumference_confirm_delete.html:8
 #: core/templates/core/head_circumference_form.html:12
@@ -512,11 +512,11 @@ msgstr "Catatan IMT"
 msgid "Head Circumference"
 msgstr "Lingkar kepala"
 
-#: babybuddy/templates/babybuddy/nav-dropdown.html:190
+#: nesture/templates/nesture/nav-dropdown.html:190
 msgid "Head Circumference entry"
 msgstr "Entri lingkar kepala"
 
-#: babybuddy/templates/babybuddy/nav-dropdown.html:197 core/models.py:437
+#: nesture/templates/nesture/nav-dropdown.html:197 core/models.py:437
 #: core/models.py:449 core/models.py:450 core/models.py:453
 #: core/templates/core/height_confirm_delete.html:8
 #: core/templates/core/height_form.html:12
@@ -531,11 +531,11 @@ msgstr "Entri lingkar kepala"
 msgid "Height"
 msgstr "Tinggi"
 
-#: babybuddy/templates/babybuddy/nav-dropdown.html:203
+#: nesture/templates/nesture/nav-dropdown.html:203
 msgid "Height entry"
 msgstr "Entri tinggi"
 
-#: babybuddy/templates/babybuddy/nav-dropdown.html:210 core/models.py:621
+#: nesture/templates/nesture/nav-dropdown.html:210 core/models.py:621
 #: core/models.py:634 core/models.py:635 core/models.py:638
 #: core/templates/core/temperature_confirm_delete.html:8
 #: core/templates/core/temperature_form.html:12
@@ -552,11 +552,11 @@ msgstr "Entri tinggi"
 msgid "Temperature"
 msgstr "Suhu"
 
-#: babybuddy/templates/babybuddy/nav-dropdown.html:216
+#: nesture/templates/nesture/nav-dropdown.html:216
 msgid "Temperature reading"
 msgstr "Pembacaan suhu"
 
-#: babybuddy/templates/babybuddy/nav-dropdown.html:223 core/models.py:779
+#: nesture/templates/nesture/nav-dropdown.html:223 core/models.py:779
 #: core/models.py:791 core/models.py:792 core/models.py:795
 #: core/templates/core/weight_confirm_delete.html:8
 #: core/templates/core/weight_form.html:12
@@ -571,25 +571,25 @@ msgstr "Pembacaan suhu"
 msgid "Weight"
 msgstr "Berat"
 
-#: babybuddy/templates/babybuddy/nav-dropdown.html:229
+#: nesture/templates/nesture/nav-dropdown.html:229
 msgid "Weight entry"
 msgstr "Entri berat"
 
-#: babybuddy/templates/babybuddy/nav-dropdown.html:241
+#: nesture/templates/nesture/nav-dropdown.html:241
 msgid "Activities"
 msgstr "Aktivitas"
 
-#: babybuddy/templates/babybuddy/nav-dropdown.html:247
+#: nesture/templates/nesture/nav-dropdown.html:247
 #: reports/graphs/diaperchange_lifetimes.py:27
 msgid "Changes"
 msgstr "Perubahan"
 
-#: babybuddy/templates/babybuddy/nav-dropdown.html:253
+#: nesture/templates/nesture/nav-dropdown.html:253
 msgid "Change"
 msgstr "Perubahan"
 
-#: babybuddy/templates/babybuddy/nav-dropdown.html:259
-#: babybuddy/templates/babybuddy/welcome.html:37 core/models.py:381
+#: nesture/templates/nesture/nav-dropdown.html:259
+#: nesture/templates/nesture/welcome.html:37 core/models.py:381
 #: core/templates/core/feeding_confirm_delete.html:8
 #: core/templates/core/feeding_form.html:14
 #: core/templates/core/feeding_list.html:4
@@ -599,52 +599,52 @@ msgstr "Perubahan"
 msgid "Feedings"
 msgstr "Pemberian makan"
 
-#: babybuddy/templates/babybuddy/nav-dropdown.html:296
+#: nesture/templates/nesture/nav-dropdown.html:296
 msgid "Pumping entry"
 msgstr "Catatan pemompaan ASI"
 
-#: babybuddy/templates/babybuddy/nav-dropdown.html:308
+#: nesture/templates/nesture/nav-dropdown.html:308
 msgid "Sleep entry"
 msgstr "Entri tidur"
 
-#: babybuddy/templates/babybuddy/nav-dropdown.html:320
+#: nesture/templates/nesture/nav-dropdown.html:320
 msgid "Tummy Time entry"
 msgstr "Entri Tummy Time"
 
-#: babybuddy/templates/babybuddy/nav-dropdown.html:343
-#: babybuddy/templates/babybuddy/user_add_device.html:7
-#: babybuddy/templates/babybuddy/user_list.html:16
-#: babybuddy/templates/babybuddy/user_password_form.html:7
-#: babybuddy/templates/babybuddy/user_settings_form.html:7 core/models.py:665
+#: nesture/templates/nesture/nav-dropdown.html:343
+#: nesture/templates/nesture/user_add_device.html:7
+#: nesture/templates/nesture/user_list.html:16
+#: nesture/templates/nesture/user_password_form.html:7
+#: nesture/templates/nesture/user_settings_form.html:7 core/models.py:665
 #: core/templates/core/timer_list.html:28
 msgid "User"
 msgstr "Pengguna"
 
-#: babybuddy/templates/babybuddy/nav-dropdown.html:347
+#: nesture/templates/nesture/nav-dropdown.html:347
 msgid "Password"
 msgstr "Sandi"
 
-#: babybuddy/templates/babybuddy/nav-dropdown.html:349
-#: babybuddy/templates/babybuddy/user_add_device.html:4
-#: babybuddy/templates/babybuddy/user_add_device.html:8
-#: babybuddy/templates/babybuddy/user_add_device.html:11
+#: nesture/templates/nesture/nav-dropdown.html:349
+#: nesture/templates/nesture/user_add_device.html:4
+#: nesture/templates/nesture/user_add_device.html:8
+#: nesture/templates/nesture/user_add_device.html:11
 msgid "Add a device"
 msgstr "Tambahkan perangkat"
 
-#: babybuddy/templates/babybuddy/nav-dropdown.html:352
+#: nesture/templates/nesture/nav-dropdown.html:352
 msgid "Logout"
 msgstr "Keluar"
 
-#: babybuddy/templates/babybuddy/nav-dropdown.html:354
-#: babybuddy/templates/dbsettings/site_settings.html:7
+#: nesture/templates/nesture/nav-dropdown.html:354
+#: nesture/templates/dbsettings/site_settings.html:7
 msgid "Site"
 msgstr "Situs"
 
-#: babybuddy/templates/babybuddy/nav-dropdown.html:355
+#: nesture/templates/nesture/nav-dropdown.html:355
 msgid "API Browser"
 msgstr "Penjelajah API"
 
-#: babybuddy/templates/babybuddy/nav-dropdown.html:359 core/forms.py:253
+#: nesture/templates/nesture/nav-dropdown.html:359 core/forms.py:253
 #: core/models.py:124 core/templates/core/bmi_list.html:29
 #: core/templates/core/diaperchange_list.html:33
 #: core/templates/core/feeding_list.html:39
@@ -664,32 +664,32 @@ msgstr "Penjelajah API"
 msgid "Tags"
 msgstr "Tag"
 
-#: babybuddy/templates/babybuddy/nav-dropdown.html:361
-#: babybuddy/templates/babybuddy/user_confirm_delete.html:8
-#: babybuddy/templates/babybuddy/user_confirm_unlock.html:8
-#: babybuddy/templates/babybuddy/user_form.html:12
-#: babybuddy/templates/babybuddy/user_list.html:4
-#: babybuddy/templates/babybuddy/user_list.html:7
+#: nesture/templates/nesture/nav-dropdown.html:361
+#: nesture/templates/nesture/user_confirm_delete.html:8
+#: nesture/templates/nesture/user_confirm_unlock.html:8
+#: nesture/templates/nesture/user_form.html:12
+#: nesture/templates/nesture/user_list.html:4
+#: nesture/templates/nesture/user_list.html:7
 msgid "Users"
 msgstr "Pengguna"
 
-#: babybuddy/templates/babybuddy/nav-dropdown.html:365
+#: nesture/templates/nesture/nav-dropdown.html:365
 msgid "Support"
 msgstr "Dukungan"
 
-#: babybuddy/templates/babybuddy/nav-dropdown.html:367
+#: nesture/templates/nesture/nav-dropdown.html:367
 msgid "Source Code"
 msgstr "Kode Sumber"
 
-#: babybuddy/templates/babybuddy/nav-dropdown.html:369
+#: nesture/templates/nesture/nav-dropdown.html:369
 msgid "Chat / Support"
 msgstr "Obrolan / Dukungan"
 
-#: babybuddy/templates/babybuddy/paginator.html:11
+#: nesture/templates/nesture/paginator.html:11
 msgid "First"
 msgstr "Pertama"
 
-#: babybuddy/templates/babybuddy/paginator.html:18
+#: nesture/templates/nesture/paginator.html:18
 #: core/templates/core/diaperchange_list.html:32
 #: core/templates/core/feeding_list.html:38
 #: core/templates/core/pumping_list.html:30
@@ -707,7 +707,7 @@ msgstr "Pertama"
 msgid "Previous"
 msgstr "Sebelumnya"
 
-#: babybuddy/templates/babybuddy/paginator.html:35
+#: nesture/templates/nesture/paginator.html:35
 #: core/templates/timeline/_timeline.html:15
 #: core/templates/timeline/_timeline.html:17
 #: core/templates/timeline/_timeline.html:85
@@ -720,34 +720,34 @@ msgstr "Sebelumnya"
 msgid "Next"
 msgstr "Berikutnya"
 
-#: babybuddy/templates/babybuddy/paginator.html:43
+#: nesture/templates/nesture/paginator.html:43
 msgid "Last"
 msgstr "Terakhir"
 
-#: babybuddy/templates/babybuddy/user_add_device.html:13
+#: nesture/templates/nesture/user_add_device.html:13
 msgid "Authentication Methods"
 msgstr "Metode Autentikasi"
 
-#: babybuddy/templates/babybuddy/user_add_device.html:16
-#: babybuddy/templates/babybuddy/user_settings_form.html:80 core/models.py:944
+#: nesture/templates/nesture/user_add_device.html:16
+#: nesture/templates/nesture/user_settings_form.html:80 core/models.py:944
 msgid "Key"
 msgstr "Kunci"
 
-#: babybuddy/templates/babybuddy/user_add_device.html:23
-#: babybuddy/templates/babybuddy/user_settings_form.html:85
+#: nesture/templates/nesture/user_add_device.html:23
+#: nesture/templates/nesture/user_settings_form.html:85
 msgid "Regenerate"
 msgstr "Regenerasi"
 
-#: babybuddy/templates/babybuddy/user_add_device.html:28
+#: nesture/templates/nesture/user_add_device.html:28
 msgid "Login QR code"
 msgstr "Kode QR Login"
 
-#: babybuddy/templates/babybuddy/user_confirm_delete.html:4
+#: nesture/templates/nesture/user_confirm_delete.html:4
 msgid "Delete User"
 msgstr "Hapus Pengguna"
 
-#: babybuddy/templates/babybuddy/user_confirm_delete.html:11
-#: babybuddy/templates/babybuddy/user_confirm_delete.html:17
+#: nesture/templates/nesture/user_confirm_delete.html:11
+#: nesture/templates/nesture/user_confirm_delete.html:17
 #: core/templates/core/bmi_confirm_delete.html:10
 #: core/templates/core/bmi_confirm_delete.html:16
 #: core/templates/core/child_confirm_delete.html:13
@@ -782,8 +782,8 @@ msgstr "Hapus Pengguna"
 msgid "Delete"
 msgstr "Hapus"
 
-#: babybuddy/templates/babybuddy/user_confirm_delete.html:18
-#: babybuddy/templates/babybuddy/user_confirm_unlock.html:19
+#: nesture/templates/nesture/user_confirm_delete.html:18
+#: nesture/templates/nesture/user_confirm_unlock.html:19
 #: core/templates/core/bmi_confirm_delete.html:17
 #: core/templates/core/child_confirm_delete.html:31
 #: core/templates/core/diaperchange_confirm_delete.html:17
@@ -802,25 +802,25 @@ msgstr "Hapus"
 msgid "Cancel"
 msgstr "Batal"
 
-#: babybuddy/templates/babybuddy/user_confirm_unlock.html:4
+#: nesture/templates/nesture/user_confirm_unlock.html:4
 msgid "Unlock User"
 msgstr "Buka Kunci Pengguna"
 
-#: babybuddy/templates/babybuddy/user_confirm_unlock.html:11
-#: babybuddy/templates/babybuddy/user_confirm_unlock.html:17
-#: babybuddy/templates/babybuddy/user_form.html:28
+#: nesture/templates/nesture/user_confirm_unlock.html:11
+#: nesture/templates/nesture/user_confirm_unlock.html:17
+#: nesture/templates/nesture/user_form.html:28
 msgid "Unlock"
 msgstr "Buka Kunci"
 
-#: babybuddy/templates/babybuddy/user_form.html:7
-#: babybuddy/templates/babybuddy/user_form.html:18
-#: babybuddy/templates/babybuddy/user_form.html:35
-#: babybuddy/templates/babybuddy/user_list.html:71
+#: nesture/templates/nesture/user_form.html:7
+#: nesture/templates/nesture/user_form.html:18
+#: nesture/templates/nesture/user_form.html:35
+#: nesture/templates/nesture/user_list.html:71
 msgid "Create User"
 msgstr "Buat Pengguna"
 
-#: babybuddy/templates/babybuddy/user_form.html:16
-#: babybuddy/templates/babybuddy/user_form.html:32
+#: nesture/templates/nesture/user_form.html:16
+#: nesture/templates/nesture/user_form.html:32
 #: core/templates/core/bmi_form.html:15 core/templates/core/child_form.html:18
 #: core/templates/core/diaperchange_form.html:15
 #: core/templates/core/feeding_form.html:17
@@ -838,38 +838,38 @@ msgstr "Buat Pengguna"
 msgid "Update"
 msgstr "Perbarui"
 
-#: babybuddy/templates/babybuddy/user_form.html:26
+#: nesture/templates/nesture/user_form.html:26
 msgid "User locked."
 msgstr "Pengguna terkunci."
 
-#: babybuddy/templates/babybuddy/user_list.html:17
+#: nesture/templates/nesture/user_list.html:17
 #: core/templates/core/child_list.html:26
 msgid "First Name"
 msgstr "Nama Depan"
 
-#: babybuddy/templates/babybuddy/user_list.html:18
+#: nesture/templates/nesture/user_list.html:18
 #: core/templates/core/child_list.html:27
 msgid "Last Name"
 msgstr "Nama Belakang"
 
-#: babybuddy/templates/babybuddy/user_list.html:19
+#: nesture/templates/nesture/user_list.html:19
 msgid "Email"
 msgstr "Surel"
 
-#: babybuddy/templates/babybuddy/user_list.html:22
+#: nesture/templates/nesture/user_list.html:22
 msgid "Staff"
 msgstr "Staf"
 
-#: babybuddy/templates/babybuddy/user_list.html:23 core/models.py:660
+#: nesture/templates/nesture/user_list.html:23 core/models.py:660
 #: webhooks/models.py:46
 msgid "Active"
 msgstr "Aktif"
 
-#: babybuddy/templates/babybuddy/user_list.html:24
+#: nesture/templates/nesture/user_list.html:24
 msgid "Locked"
 msgstr "Terkunci"
 
-#: babybuddy/templates/babybuddy/user_list.html:25
+#: nesture/templates/nesture/user_list.html:25
 #: core/templates/core/bmi_list.html:23 core/templates/core/bmi_list.html:38
 #: core/templates/core/child_list.html:29
 #: core/templates/core/child_list.html:53
@@ -898,47 +898,47 @@ msgstr "Terkunci"
 msgid "Actions"
 msgstr "Tindakan"
 
-#: babybuddy/templates/babybuddy/user_list.html:62
+#: nesture/templates/nesture/user_list.html:62
 msgid "No users found."
 msgstr "Tidak ditemukan pengguna."
 
-#: babybuddy/templates/babybuddy/user_password_form.html:4
-#: babybuddy/templates/babybuddy/user_password_form.html:8
-#: babybuddy/templates/babybuddy/user_password_form.html:11
+#: nesture/templates/nesture/user_password_form.html:4
+#: nesture/templates/nesture/user_password_form.html:8
+#: nesture/templates/nesture/user_password_form.html:11
 msgid "Change Password"
 msgstr "Ubah Sandi"
 
-#: babybuddy/templates/babybuddy/user_settings_form.html:4
-#: babybuddy/templates/babybuddy/user_settings_form.html:11
+#: nesture/templates/nesture/user_settings_form.html:4
+#: nesture/templates/nesture/user_settings_form.html:11
 msgid "User Settings"
 msgstr "Pengaturan Pengguna"
 
-#: babybuddy/templates/babybuddy/user_settings_form.html:27
+#: nesture/templates/nesture/user_settings_form.html:27
 msgid "User Profile"
 msgstr "Profil Pengguna"
 
-#: babybuddy/templates/babybuddy/user_settings_form.html:78
+#: nesture/templates/nesture/user_settings_form.html:78
 msgid "API"
 msgstr "API"
 
-#: babybuddy/templates/babybuddy/welcome.html:4
-#: babybuddy/templates/babybuddy/welcome.html:7
+#: nesture/templates/nesture/welcome.html:4
+#: nesture/templates/nesture/welcome.html:7
 msgid "Welcome!"
 msgstr "Selamat datang!"
 
-#: babybuddy/templates/babybuddy/welcome.html:12
-msgid "Welcome to Baby Buddy!"
-msgstr "Selamat datang di Baby Buddy!"
+#: nesture/templates/nesture/welcome.html:12
+msgid "Welcome to Nesture!"
+msgstr "Selamat datang di Nesture!"
 
-#: babybuddy/templates/babybuddy/welcome.html:14
+#: nesture/templates/nesture/welcome.html:14
 msgid ""
 "Learn about and predict baby's needs without (<em>as much</em>) guess work "
-"by using Baby Buddy to track —"
+"by using Nesture to track —"
 msgstr ""
 "Kenali dan prediksi kebutuhan bayi tanpa harus (<em>terlalu banyak</em>) "
-"menebak-nebak dengan menggunakan Baby Buddy untuk memantau —"
+"menebak-nebak dengan menggunakan Nesture untuk memantau —"
 
-#: babybuddy/templates/babybuddy/welcome.html:27 core/models.py:308
+#: nesture/templates/nesture/welcome.html:27 core/models.py:308
 #: core/templates/core/diaperchange_confirm_delete.html:8
 #: core/templates/core/diaperchange_form.html:12
 #: core/templates/core/diaperchange_list.html:4
@@ -949,42 +949,42 @@ msgstr ""
 msgid "Diaper Changes"
 msgstr "Penggantian Popok"
 
-#: babybuddy/templates/babybuddy/welcome.html:64
+#: nesture/templates/nesture/welcome.html:64
 msgid ""
-"As the amount of entries grows, Baby Buddy will help parents and caregivers "
+"As the amount of entries grows, Nesture will help parents and caregivers "
 "to identify small patterns in baby's habits using the dashboard and graphs. "
-"Baby Buddy is mobile-friendly and uses a dark theme to help weary moms and "
+"Nesture is mobile-friendly and uses a dark theme to help weary moms and "
 "dads with 2AM feedings and changings. To get started, just click the button "
 "below to add your first (or second, third, etc.) child!"
 msgstr ""
-"Bersamaan dengan semakin banyaknya jumlah masukan, Baby Buddy akan membantu "
+"Bersamaan dengan semakin banyaknya jumlah masukan, Nesture akan membantu "
 "orang tua dan perawat untuk mengetahui pola-pola kecil dalam kebiasaan bayi "
-"dengan menggunakan dashboard dan grafik. Baby Buddy bisa digunakan di "
+"dengan menggunakan dashboard dan grafik. Nesture bisa digunakan di "
 "perangkat mobile dan menggunakan tema gelap untuk membantu ibu dan ayah yang "
 "sudah lelah saat memberi makan dan mengganti popok di jam 2 subuh. Untuk "
 "memulai, klik tombol dibawah untuk menambahkan anak pertama (atau kedua, "
 "ketiga, dst.)!"
 
-#: babybuddy/templates/babybuddy/welcome.html:76
+#: nesture/templates/nesture/welcome.html:76
 #: core/templates/core/child_form.html:7 core/templates/core/child_form.html:20
 #: core/templates/core/child_form.html:29
 msgid "Add a Child"
 msgstr "Tambahkan Anak"
 
-#: babybuddy/templates/dbsettings/site_settings.html:4
-#: babybuddy/templates/dbsettings/site_settings.html:11
+#: nesture/templates/dbsettings/site_settings.html:4
+#: nesture/templates/dbsettings/site_settings.html:11
 msgid "Site Settings"
 msgstr "Pengaturan Situs"
 
-#: babybuddy/templates/error/400.html:4 babybuddy/templates/error/400.html:7
+#: nesture/templates/error/400.html:4 nesture/templates/error/400.html:7
 msgid "Bad Request"
 msgstr "Permintaan Tidak Valid"
 
-#: babybuddy/templates/error/403.html:4 babybuddy/templates/error/403.html:7
+#: nesture/templates/error/403.html:4 nesture/templates/error/403.html:7
 msgid "Permission Denied"
 msgstr "Izin Ditolak"
 
-#: babybuddy/templates/error/403.html:9
+#: nesture/templates/error/403.html:9
 msgid ""
 "You do not have permission to access this resource. Contact a site "
 "administrator for assistance."
@@ -992,11 +992,11 @@ msgstr ""
 "Anda tidak memiliki izin untuk mengakses ini. Hubungi administrator situs "
 "untuk memperoleh bantuan."
 
-#: babybuddy/templates/error/403_csrf_bad_origin.html:10
+#: nesture/templates/error/403_csrf_bad_origin.html:10
 msgid "How to Fix"
 msgstr "Cara Memperbaiki"
 
-#: babybuddy/templates/error/403_csrf_bad_origin.html:13
+#: nesture/templates/error/403_csrf_bad_origin.html:13
 #, python-format
 msgid ""
 "Add %(value)s to the %(variable)s environment variable. If multiple origins "
@@ -1005,77 +1005,77 @@ msgstr ""
 "Tambahkan %(value)s ke variabel lingkungan %(variable)s. Jika diperlukan "
 "beberapa asal, pisahkan dengan koma."
 
-#: babybuddy/templates/error/404.html:4 babybuddy/templates/error/404.html:7
+#: nesture/templates/error/404.html:4 nesture/templates/error/404.html:7
 msgid "Page Not Found"
 msgstr "Halaman Tidak Ditemukan"
 
-#: babybuddy/templates/error/404.html:9
+#: nesture/templates/error/404.html:9
 #, python-format
 msgid "The path %(path)s does not exist."
 msgstr "Jalur %(path)s tidak ada."
 
-#: babybuddy/templates/error/500.html:4 babybuddy/templates/error/500.html:7
+#: nesture/templates/error/500.html:4 nesture/templates/error/500.html:7
 msgid "Server Error"
 msgstr "Kesalahan Server"
 
-#: babybuddy/templates/error/base.html:16
-msgid "Return to Baby Buddy"
-msgstr "Kembali ke Baby Buddy"
+#: nesture/templates/error/base.html:16
+msgid "Return to Nesture"
+msgstr "Kembali ke Nesture"
 
-#: babybuddy/templates/error/lockout.html:4
+#: nesture/templates/error/lockout.html:4
 msgid "Too Many Login Attempts"
 msgstr "Terlalu Banyak Percobaan Masuk"
 
-#: babybuddy/templates/registration/login.html:18
+#: nesture/templates/registration/login.html:18
 msgid "Login"
 msgstr "Masuk"
 
-#: babybuddy/templates/registration/login.html:21
+#: nesture/templates/registration/login.html:21
 msgid "Forgot your password?"
 msgstr "Lupa sandi Anda?"
 
-#: babybuddy/templates/registration/password_reset_complete.html:4
+#: nesture/templates/registration/password_reset_complete.html:4
 msgid "Password Reset Successfully!"
 msgstr "Pengaturan ulang sandi berhasil!"
 
-#: babybuddy/templates/registration/password_reset_complete.html:8
+#: nesture/templates/registration/password_reset_complete.html:8
 msgid "Your password has been set. You may go ahead and log in now."
 msgstr "Sandi Anda telah diatur. Silakan masuk."
 
-#: babybuddy/templates/registration/password_reset_complete.html:10
+#: nesture/templates/registration/password_reset_complete.html:10
 msgid "Log in"
 msgstr "Masuk"
 
-#: babybuddy/templates/registration/password_reset_confirm.html:4
+#: nesture/templates/registration/password_reset_confirm.html:4
 msgid "Password Reset"
 msgstr "Atur Ulang Sandi"
 
-#: babybuddy/templates/registration/password_reset_confirm.html:12
+#: nesture/templates/registration/password_reset_confirm.html:12
 msgid "Oh no!"
 msgstr "Aduh!"
 
-#: babybuddy/templates/registration/password_reset_confirm.html:12
+#: nesture/templates/registration/password_reset_confirm.html:12
 msgid "The two passwords did not match."
 msgstr "Kedua kata sandi tidak cocok."
 
-#: babybuddy/templates/registration/password_reset_confirm.html:12
+#: nesture/templates/registration/password_reset_confirm.html:12
 msgid "Please try again."
 msgstr "Silakan coba lagi."
 
-#: babybuddy/templates/registration/password_reset_confirm.html:17
+#: nesture/templates/registration/password_reset_confirm.html:17
 msgid "Enter your new password in each field below."
 msgstr "Masukkan sandi baru Anda pada setiap kolom di bawah."
 
-#: babybuddy/templates/registration/password_reset_confirm.html:29
-#: babybuddy/templates/registration/password_reset_form.html:23
+#: nesture/templates/registration/password_reset_confirm.html:29
+#: nesture/templates/registration/password_reset_form.html:23
 msgid "Reset Password"
 msgstr "Atur Ulang Sandi"
 
-#: babybuddy/templates/registration/password_reset_done.html:4
+#: nesture/templates/registration/password_reset_done.html:4
 msgid "Reset Email Sent"
 msgstr "Email Reset Terkirim"
 
-#: babybuddy/templates/registration/password_reset_done.html:9
+#: nesture/templates/registration/password_reset_done.html:9
 msgid ""
 "We've emailed you instructions for setting your password, if an account "
 "exists with the email you entered. You should receive them shortly."
@@ -1083,7 +1083,7 @@ msgstr ""
 "Kami telah mengirim instruksi untuk merubah password mu melalui email, jika "
 "terdapat akun dengan email yang kamu masukan. Kamu akan menerima nya segera."
 
-#: babybuddy/templates/registration/password_reset_done.html:16
+#: nesture/templates/registration/password_reset_done.html:16
 msgid ""
 "If you don't receive an email, please make sure you've entered the address "
 "you registered with, and check your spam folder."
@@ -1091,7 +1091,7 @@ msgstr ""
 "Jika kamu tidak menerima email, pastikan kamu telah memasukan dengan email "
 "yang sama saat mendaftar, dan check di penyimpanan spam kamu."
 
-#: babybuddy/templates/registration/password_reset_email.html:3
+#: nesture/templates/registration/password_reset_email.html:3
 #, python-format
 msgid ""
 "You're receiving this email because you requested a password reset for your "
@@ -1100,23 +1100,23 @@ msgstr ""
 "Anda menerima email ini karena Anda meminta pengaturan ulang kata sandi "
 "untuk akun pengguna Anda di %(site_name)s."
 
-#: babybuddy/templates/registration/password_reset_email.html:4
+#: nesture/templates/registration/password_reset_email.html:4
 msgid "Please go to the following page and choose a new password:"
 msgstr "Silakan buka halaman berikut dan atur sandi baru:"
 
-#: babybuddy/templates/registration/password_reset_email.html:8
+#: nesture/templates/registration/password_reset_email.html:8
 msgid "Your username, in case you’ve forgotten:"
 msgstr "Nama pengguna Anda, jika Anda lupa:"
 
-#: babybuddy/templates/registration/password_reset_email.html:9
-msgid "Thanks for using Baby Buddy!"
-msgstr "Terima kasih telah menggunakan Baby Buddy!"
+#: nesture/templates/registration/password_reset_email.html:9
+msgid "Thanks for using Nesture!"
+msgstr "Terima kasih telah menggunakan Nesture!"
 
-#: babybuddy/templates/registration/password_reset_form.html:4
+#: nesture/templates/registration/password_reset_form.html:4
 msgid "Forgot Password"
 msgstr "Lupa Sandi"
 
-#: babybuddy/templates/registration/password_reset_form.html:9
+#: nesture/templates/registration/password_reset_form.html:9
 msgid ""
 "Enter your account email address in the form below. If the address is valid, "
 "you will receive instructions for resetting your password."
@@ -1125,52 +1125,52 @@ msgstr ""
 "tersebut valid, Anda akan menerima petunjuk untuk mengatur ulang kata sandi "
 "Anda."
 
-#: babybuddy/templatetags/babybuddy.py:99
+#: nesture/templatetags/nesture.py:99
 #, python-format
 msgid "Are you sure you want to delete %(name)s?"
 msgstr "Anda yakin ingin menghapus %(name)s?"
 
-#: babybuddy/templatetags/babybuddy.py:109
+#: nesture/templatetags/nesture.py:109
 #, python-format
 msgid "Are you sure you want to unlock %(name)s?"
 msgstr "Anda yakin ingin membuka kunci %(name)s?"
 
-#: babybuddy/views.py:55
+#: nesture/views.py:55
 msgid "Forbidden"
 msgstr "Akses Ditolak"
 
-#: babybuddy/views.py:56
+#: nesture/views.py:56
 msgid "CSRF verification failed. Request aborted."
 msgstr "Verifikasi CSRF gagal. Permintaan dibatalkan."
 
-#: babybuddy/views.py:119
+#: nesture/views.py:119
 #, python-format
 msgid "User %(username)s added!"
 msgstr "Pengguna %(username)s telah ditambahkan!"
 
-#: babybuddy/views.py:130
+#: nesture/views.py:130
 #, python-format
 msgid "User %(username)s updated."
 msgstr "Pengguna %(username)s telah diperbarui."
 
-#: babybuddy/views.py:145
+#: nesture/views.py:145
 msgid "User unlocked."
 msgstr "Kunci pengguna telah dibuka."
 
-#: babybuddy/views.py:169
+#: nesture/views.py:169
 #, python-brace-format
 msgid "User {user} deleted."
 msgstr "Pengguna {user} telah dihapus."
 
-#: babybuddy/views.py:190
+#: nesture/views.py:190
 msgid "Password updated."
 msgstr "Sandi telah diperbarui."
 
-#: babybuddy/views.py:204
+#: nesture/views.py:204
 msgid "User API key regenerated."
 msgstr "Kunci API pengguna telah diregenerasi."
 
-#: babybuddy/views.py:245
+#: nesture/views.py:245
 msgid "Settings saved!"
 msgstr "Pengaturan telah tersimpan!"
 

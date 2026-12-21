@@ -1,11 +1,11 @@
-const basePath = "babybuddy/static/babybuddy/";
+const basePath = "nesture/static/nesture/";
 
 const config = {
   basePath: basePath,
   extrasConfig: {
     fonts: {
       dest: basePath + "font/",
-      files: "babybuddy/static_src/fontello/font/*",
+      files: "nesture/static_src/fontello/font/*",
     },
     images: {
       dest: basePath + "img/",
@@ -13,16 +13,16 @@ const config = {
     },
     logo: {
       dest: basePath + "logo/",
-      files: "babybuddy/static_src/logo/**/*",
+      files: "nesture/static_src/logo/**/*",
     },
     root: {
       dest: basePath + "root/",
-      files: "babybuddy/static_src/root/*",
+      files: "nesture/static_src/root/*",
     },
   },
   glyphFontConfig: {
-    configFile: "babybuddy/static_src/fontello/config.json",
-    dest: "babybuddy/static_src/fontello",
+    configFile: "nesture/static_src/fontello/config.json",
+    dest: "nesture/static_src/fontello",
   },
   scriptsConfig: {
     dest: basePath + "js/",
@@ -65,22 +65,22 @@ const config = {
       "node_modules/plotly.js/dist/plotly-locale-zh-tw.js",
     ],
     app: [
-      "babybuddy/static_src/js/babybuddy.js",
+      "nesture/static_src/js/nesture.js",
       "core/static_src/js/*.js",
       "dashboard/static_src/js/*.js",
     ],
-    tags_editor: ["babybuddy/static_src/js/tags_editor.js"],
+    tags_editor: ["nesture/static_src/js/tags_editor.js"],
   },
   stylesConfig: {
     dest: basePath + "css/",
-    app: "babybuddy/static_src/scss/babybuddy.scss",
-    ignore: ["babybuddy.scss"],
+    app: "nesture/static_src/scss/nesture.scss",
+    ignore: ["nesture.scss"],
   },
   testsConfig: {
-    isolated: ["babybuddy.tests.tests_views.ViewsTestCase.test_password_reset"],
+    isolated: ["nesture.tests.tests_views.ViewsTestCase.test_password_reset"],
   },
   watchConfig: {
-    scriptsGlob: ["*/static_src/js/**/*.js", "!babybuddy/static/js/"],
+    scriptsGlob: ["*/static_src/js/**/*.js", "!nesture/static/js/"],
     stylesGlob: ["*/static_src/scss/**/*.scss"],
   },
 };

@@ -2,9 +2,9 @@
 
 ## Definitions
 
-Baby Buddy's Gulp commands are defined in [`gulpfile.js`](https://github.com/babybuddy/babybuddy/tree/master/gulpfile.js).
+Nesture's Gulp commands are defined in [`gulpfile.js`](https://github.com/jaimetcf/nesture/tree/master/gulpfile.js).
 
-Baby Buddy's management commands are defined in [`babybuddy/management/commands`](https://github.com/babybuddy/babybuddy/tree/master/babybuddy/management/commands).
+Nesture's management commands are defined in [`nesture/management/commands`](https://github.com/jaimetcf/nesture/tree/master/nesture/management/commands).
 
 ## Commands
 
@@ -17,7 +17,7 @@ server IP address. See [`gulp runserver`](#runserver) for details.
 ### `build`
 
 Creates all script, style and "extra" assets and places them in the
-`babybuddy/static` folder.
+`nesture/static` folder.
 
 ### `docs:build`
 
@@ -41,7 +41,7 @@ static assets.
 ### `collectstatic`
 
 Executes Django's `collectstatic` management task. This task relies on files in
-the `babybuddy/static` folder, so generally `gulp build` should be run before
+the `nesture/static` folder, so generally `gulp build` should be run before
 this command for production deployments. Gulp also passes along
 non-overlapping arguments for this command, e.g. `--no-input`.
 
@@ -54,7 +54,7 @@ for more details about other options and functionality of this command.
 
 ### `coverage`
 
-Create a test coverage report. See [`.coveragerc`](https://github.com/babybuddy/babybuddy/tree/master/.coveragerc)
+Create a test coverage report. See [`.coveragerc`](https://github.com/jaimetcf/nesture/tree/master/.coveragerc)
 for default settings information.
 
 ### `extras`
@@ -71,12 +71,12 @@ children and seven days of data for each.
 
 ### `format`
 
-Formats Baby Buddy's code base using [black](https://github.com/psf/black). Run this
+Formats Nesture's code base using [black](https://github.com/psf/black). Run this
 before commits to ensure linting will pass!
 
 ### `generateschema`
 
-Updates the [`openapi-schema.yml`](https://github.com/babybuddy/babybuddy/tree/master/openapi-schema.yml)
+Updates the [`openapi-schema.yml`](https://github.com/jaimetcf/nesture/tree/master/openapi-schema.yml)
 file in the project root based on current API functionality.
 
 ### `lint`
@@ -128,7 +128,10 @@ not need to be executed independently - see the `build` command.
 
 ### `test`
 
-Executes Baby Buddy's suite of tests.
+Executes Nesture's suite of tests.
+
+The last line totals all test runs, for example
+`581/581 tests pass, and 0/581 tests fail.`
 
 Gulp also passes along non-overlapping arguments for this command, however
 individual tests cannot be run with this command. `python manage.py test` can be
@@ -137,12 +140,12 @@ used for individual test execution.
 ### `updateglyphs`
 
 Downloads generated glyph font files data from [Fonttello](https://fontello.com/)
-based on [`config.json` file](https://github.com/babybuddy/babybuddy/tree/master/babybuddy/static_src/fontello/config.json). This
+based on [`config.json` file](https://github.com/jaimetcf/nesture/tree/master/nesture/static_src/fontello/config.json). This
 only needs to be run after making changes to the config file.
 
 ### `updatestatic`
 
-Rebuilds Baby Buddy's `/static` folder by running the following commands in
+Rebuilds Nesture's `/static` folder by running the following commands in
 order:
 
 - [`lint`](#lint)
@@ -150,5 +153,5 @@ order:
 - [`build`](#build)
 - [`collectstatic`](#collectstatic)
 
-Execute and commit changes made by this command whenever changing Baby Buddy's
+Execute and commit changes made by this command whenever changing Nesture's
 frontend code (SASS, JS, etc.).

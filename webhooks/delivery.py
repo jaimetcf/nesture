@@ -33,7 +33,7 @@ TIMEOUT = 10
 
 def signature(secret, timestamp, body):
     """
-    The value of the ``X-BabyBuddy-Signature`` header.
+    The value of the ``X-Nesture-Signature`` header.
     The timestamp is covered along with the body, so the timestamp of a
     captured request cannot be moved to make an old body look fresh. It does
     not stop someone sending a captured request again exactly as it stands --
@@ -86,11 +86,11 @@ def post(endpoint, event, timeout=TIMEOUT):
     timestamp = int(time.time())
     headers = {
         "Content-Type": "application/json",
-        "User-Agent": "BabyBuddy",
-        "X-BabyBuddy-Event-Id": str(event.event_id),
-        "X-BabyBuddy-Event-Type": event.type,
-        "X-BabyBuddy-Timestamp": str(timestamp),
-        "X-BabyBuddy-Signature": "v1={}".format(
+        "User-Agent": "Nesture",
+        "X-Nesture-Event-Id": str(event.event_id),
+        "X-Nesture-Event-Type": event.type,
+        "X-Nesture-Timestamp": str(timestamp),
+        "X-Nesture-Signature": "v1={}".format(
             signature(endpoint.secret, timestamp, body)
         ),
     }

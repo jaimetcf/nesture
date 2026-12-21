@@ -5,11 +5,14 @@ import config from "./gulpfile.config.js";
 import * as dartSass from "sass";
 import { deleteAsync } from "del";
 import flatten from "gulp-flatten";
+import fs from "fs";
 import fontello from "gulp-fontello";
 import gStylelintEsm from "gulp-stylelint-esm";
 import gulp from "gulp";
 import gulpSass from "gulp-sass";
 import minify from "gulp-minify";
+import os from "os";
+import path from "path";
 import sassGlob from "gulp-sass-glob";
 
 const es = child_process.execSync;
@@ -63,6 +66,65 @@ function _runCommand(program, command) {
 }
 
 /**
+ * Runs the tests _not_ tagged "isolate", then each isolated test, and prints
+ * one summary for all of them.
+ *
+ * @param runner
+ *   Command that runs `manage.py`.
+ * @param args
+ *   Extra arguments for the main test run.
+ *
+ * @returns {boolean}
+ *   Whether every run succeeded.
+ *
+ * @private
+ */
+function _runTests(runner, args) {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "nesture-tests-"));
+  const runs = [["--parallel", "--exclude-tag", "isolate", ...args]].concat(
+    config.testsConfig.isolated.map((name) => [name]),
+  );
+  const totals = { total: 0, failed: 0, skipped: 0 };
+  let succeeded = true;
+  let incomplete = 0;
+
+  runs.forEach((run, index) => {
+    const file = path.join(directory, `${index}.json`);
+    const { status } = child_process.spawnSync(
+      "pipenv",
+      [
+        "run",
+        ...runner,
+        "manage.py",
+        "test",
+        "--settings=nesture.settings.test",
+        ...run,
+      ],
+      { stdio: "inherit", env: { ...process.env, TEST_SUMMARY_FILE: file } },
+    );
+    succeeded = succeeded && status === 0;
+    if (fs.existsSync(file)) {
+      const counts = JSON.parse(fs.readFileSync(file, "utf8"));
+      Object.keys(totals).forEach((key) => (totals[key] += counts[key]));
+    } else {
+      incomplete++;
+    }
+  });
+  fs.rmSync(directory, { recursive: true, force: true });
+
+  const { total, failed, skipped } = totals;
+  let summary = `${total - failed - skipped}/${total} tests pass, and ${failed}/${total} tests fail.`;
+  if (skipped) {
+    summary += ` ${skipped} skipped.`;
+  }
+  if (incomplete) {
+    summary += ` ${incomplete} test run(s) did not complete and are not counted.`;
+  }
+  console.log(`\n${summary}`);
+  return succeeded && !incomplete;
+}
+
+/**
  * Deletes local static files.
  *
  * @returns {*}
@@ -81,46 +143,13 @@ function coverage(cb) {
   es("pipenv run coverage erase", { stdio: "inherit" });
 
   // Run tests with coverage.
-  spawn(
-    "pipenv",
-    [
-      "run",
-      "coverage",
-      "run",
-      "manage.py",
-      "test",
-      "--settings=babybuddy.settings.test",
-      "--parallel",
-      "--exclude-tag",
-      "isolate",
-    ],
-    {
-      stdio: "inherit",
-    },
-  ).on("exit", function (code) {
-    // Run isolated tests with coverage.
-    if (code === 0) {
-      try {
-        config.testsConfig.isolated.forEach(function (test_name) {
-          es(
-            "pipenv run coverage run manage.py test --settings=babybuddy.settings.test " +
-              test_name,
-            { stdio: "inherit" },
-          );
-        });
-      } catch (error) {
-        console.error(error);
-        cb();
-        process.exit(1);
-      }
+  const passed = _runTests(["coverage", "run"], []);
 
-      // Combine coverage results.
-      es("pipenv run coverage combine", { stdio: "inherit" });
-    }
+  // Combine coverage results.
+  es("pipenv run coverage combine", { stdio: "inherit" });
 
-    cb();
-    process.exit(code);
-  });
+  cb();
+  process.exit(passed ? 0 : 1);
 }
 
 /**
@@ -237,43 +266,14 @@ function styles() {
 }
 
 /**
- * Runs all tests _not_ tagged "isolate".
+ * Runs all tests, then prints a summary of the results.
  *
  * @param cb
  */
 function test(cb) {
-  let command = [
-    "run",
-    "python",
-    "-Wa",
-    "manage.py",
-    "test",
-    "--settings=babybuddy.settings.test",
-    "--parallel",
-    "--exclude-tag",
-    "isolate",
-  ];
-  command = command.concat(process.argv.splice(3));
-  spawn("pipenv", command, { stdio: "inherit" }).on("exit", function (code) {
-    if (code === 0) {
-      // Run isolated tests.
-      config.testsConfig.isolated.forEach(function (test_name) {
-        try {
-          es(
-            "pipenv run python manage.py test --settings=babybuddy.settings.test " +
-              test_name,
-            { stdio: "inherit" },
-          );
-        } catch (error) {
-          console.error(error);
-          cb();
-          process.exit(1);
-        }
-      });
-    }
-    cb();
-    process.exit(code);
-  });
+  const passed = _runTests(["python", "-Wa"], process.argv.splice(3));
+  cb();
+  process.exit(passed ? 0 : 1);
 }
 
 /**
@@ -311,7 +311,7 @@ gulp.task("collectstatic", function (cb) {
     }
   }
   if (noSettings) {
-    parameters.push("--settings=babybuddy.settings.base");
+    parameters.push("--settings=nesture.settings.base");
   }
 
   command = command.concat(parameters);
@@ -376,7 +376,7 @@ gulp.task("generateschema", () => {
     "manage.py",
     "generateschema",
     "--title",
-    "Baby Buddy API",
+    "Nesture API",
     "--file",
     "openapi-schema.yml",
   ]);

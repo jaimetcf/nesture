@@ -1,4 +1,4 @@
-{% extends "babybuddy/page.html" %}
+{% extends "nesture/page.html" %}
 {% load datetime duration i18n widget_tweaks %}
 {% block title %}
     {% trans "Tummy Time" %}
@@ -14,7 +14,7 @@
                 <i class="icon-tummytime" aria-hidden="true"></i> {% trans "Add Tummy Time" %}</a>
         {% endif %}
     </h1>
-    {% include "babybuddy/filter.html" %}
+    {% include "nesture/filter.html" %}
     <div class="table-responsive">
         <table class="table table-instances table-borderless table-striped table-hover align-middle">
             <thead>
@@ -87,5 +87,5 @@
             </tbody>
         </table>
     </div>
-    {% include "babybuddy/paginator.html" %}
+    {% include "nesture/paginator.html" %}
 {% endblock %}

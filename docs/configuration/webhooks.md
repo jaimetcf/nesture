@@ -2,7 +2,7 @@
 
 _Requires the `deliver_webhooks` command to be run on a schedule._
 
-Webhooks tell another application when something changes in Baby Buddy. Each
+Webhooks tell another application when something changes in Nesture. Each
 endpoint is a URL that receives one request per change, and the receiving
 application decides what to do with it.
 
@@ -30,16 +30,16 @@ where anyone was. It does see which record kinds changed and when they changed,
 which is enough to tell that a household is awake -- so an endpoint is still a
 place that knows something about a family, and it is worth treating as one.
 
-## Checking that a request came from Baby Buddy
+## Checking that a request came from Nesture
 
 Every request carries four headers:
 
-| Header                   | Contents                                                                                  |
-| ------------------------ | ----------------------------------------------------------------------------------------- |
-| `X-BabyBuddy-Event-Id`   | The same value as `id` in the body, for the sake of a receiver that has not parsed it yet |
-| `X-BabyBuddy-Event-Type` | The same value as `type` in the body                                                      |
-| `X-BabyBuddy-Timestamp`  | The request time, in whole seconds since the epoch                                        |
-| `X-BabyBuddy-Signature`  | `v1=` followed by an HMAC-SHA256 hex digest                                               |
+| Header                 | Contents                                                                                  |
+| ---------------------- | ----------------------------------------------------------------------------------------- |
+| `X-Nesture-Event-Id`   | The same value as `id` in the body, for the sake of a receiver that has not parsed it yet |
+| `X-Nesture-Event-Type` | The same value as `type` in the body                                                      |
+| `X-Nesture-Timestamp`  | The request time, in whole seconds since the epoch                                        |
+| `X-Nesture-Signature`  | `v1=` followed by an HMAC-SHA256 hex digest                                               |
 
 The signature covers the timestamp and the body, joined with a period. It does
 not cover the headers, so read `id` and `type` out of the body -- that copy is
@@ -49,8 +49,8 @@ the one the signature vouches for.
 import hashlib
 import hmac
 
-received = request.headers["X-BabyBuddy-Signature"].removeprefix("v1=")
-timestamp = request.headers["X-BabyBuddy-Timestamp"]
+received = request.headers["X-Nesture-Signature"].removeprefix("v1=")
+timestamp = request.headers["X-Nesture-Timestamp"]
 body = request.body  # exactly as it arrived; re-encoding parsed JSON
                      # changes the bytes, and the digest with them
 
@@ -142,7 +142,7 @@ curl -X POST https://baby.example.com/api/webhook-endpoints/ \
 
 The secret is the one field that is never read back. Send `secret` along if the
 receiving application issued one — it has to be at least 16 characters — or
-leave it out and Baby Buddy generates it and returns it in the response to that
+leave it out and Nesture generates it and returns it in the response to that
 request, the only time it appears. Replacing it later is a `PATCH` with a new
 `secret`; switching the endpoint off is a `PATCH` with `"active": false`.
 
@@ -172,9 +172,9 @@ something you expected it to hear.
 
 Webhooks are a notification, not a delivery guarantee. Two runs of the command
 at the same time can send the same change twice, and the same change goes out
-again on every attempt that comes back with a failure. `X-BabyBuddy-Event-Id`
+again on every attempt that comes back with a failure. `X-Nesture-Event-Id`
 is what tells a repeat from a second change, so keep the ones you have seen if
-you cannot afford to act on one twice. Baby Buddy sends one
+you cannot afford to act on one twice. Nesture sends one
 request per change and gives up after five attempts, and it does not keep a
 history of what an endpoint was told. An endpoint that was switched off and on
 again has missed whatever happened in between, and the API is what tells it

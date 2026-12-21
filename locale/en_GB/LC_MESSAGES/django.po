@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: Baby Buddy\n"
+"Project-Id-Version: Nesture\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-09-13 23:37+0000\n"
 "Language: en-GB\n"
@@ -9,16 +9,16 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: babybuddy/admin.py:12 babybuddy/admin.py:13
-#: babybuddy/templates/babybuddy/nav-dropdown.html:345
-#: babybuddy/templates/babybuddy/nav-dropdown.html:358
-#: babybuddy/templates/babybuddy/user_settings_form.html:8
-#: babybuddy/templates/dbsettings/site_settings.html:8
+#: nesture/admin.py:12 nesture/admin.py:13
+#: nesture/templates/nesture/nav-dropdown.html:345
+#: nesture/templates/nesture/nav-dropdown.html:358
+#: nesture/templates/nesture/user_settings_form.html:8
+#: nesture/templates/dbsettings/site_settings.html:8
 msgid "Settings"
 msgstr ""
 
-#: babybuddy/admin.py:17 babybuddy/templates/babybuddy/nav-dropdown.html:110
-#: babybuddy/templates/babybuddy/user_settings_form.html:60
+#: nesture/admin.py:17 nesture/templates/nesture/nav-dropdown.html:110
+#: nesture/templates/nesture/user_settings_form.html:60
 #: dashboard/templates/dashboard/child.html:4
 #: dashboard/templates/dashboard/child.html:11
 #: dashboard/templates/dashboard/child_button_group.html:8
@@ -27,293 +27,293 @@ msgstr ""
 msgid "Dashboard"
 msgstr ""
 
-#: babybuddy/forms.py:15 babybuddy/templates/babybuddy/user_list.html:20
+#: nesture/forms.py:15 nesture/templates/nesture/user_list.html:20
 msgid "Read only"
 msgstr ""
 
-#: babybuddy/forms.py:16
+#: nesture/forms.py:16
 msgid "Restricts user to viewing data only."
 msgstr ""
 
-#: babybuddy/models.py:20
+#: nesture/models.py:20
 msgid "Refresh rate"
 msgstr ""
 
-#: babybuddy/models.py:22
+#: nesture/models.py:22
 msgid ""
 "If supported by browser, the dashboard will only refresh when visible, and "
 "also when receiving focus."
 msgstr ""
 
-#: babybuddy/models.py:28
+#: nesture/models.py:28
 msgid "disabled"
 msgstr ""
 
-#: babybuddy/models.py:31 babybuddy/models.py:36 babybuddy/models.py:41
-#: babybuddy/models.py:46 babybuddy/models.py:51 babybuddy/models.py:56
-#: babybuddy/models.py:61 babybuddy/models.py:66
+#: nesture/models.py:31 nesture/models.py:36 nesture/models.py:41
+#: nesture/models.py:46 nesture/models.py:51 nesture/models.py:56
+#: nesture/models.py:61 nesture/models.py:66
 #, python-format
 msgid "%(minutes)d minute"
 msgid_plural "%(minutes)d minutes"
 msgstr[0] ""
 msgstr[1] ""
 
-#: babybuddy/models.py:72
+#: nesture/models.py:72
 msgid "Hide Empty Dashboard Cards"
 msgstr ""
 
-#: babybuddy/models.py:75
+#: nesture/models.py:75
 msgid "Hide data older than"
 msgstr ""
 
-#: babybuddy/models.py:77
+#: nesture/models.py:77
 msgid "This setting controls which data will be shown in the dashboard."
 msgstr ""
 
-#: babybuddy/models.py:83
+#: nesture/models.py:83
 msgid "show all data"
 msgstr ""
 
-#: babybuddy/models.py:86 babybuddy/models.py:90 babybuddy/models.py:94
+#: nesture/models.py:86 nesture/models.py:90 nesture/models.py:94
 #, python-format
 msgid "%(days)d day"
 msgid_plural "%(days)d days"
 msgstr[0] ""
 msgstr[1] ""
 
-#: babybuddy/models.py:98 babybuddy/models.py:102
+#: nesture/models.py:98 nesture/models.py:102
 #, python-format
 msgid "%(weeks)d week"
 msgid_plural "%(weeks)d weeks"
 msgstr[0] ""
 msgstr[1] ""
 
-#: babybuddy/models.py:110
+#: nesture/models.py:110
 msgid "Language"
 msgstr ""
 
-#: babybuddy/models.py:118
+#: nesture/models.py:118
 msgid "Timezone"
 msgstr ""
 
-#: babybuddy/models.py:122 babybuddy/models.py:123 babybuddy/models.py:124
-#: babybuddy/models.py:125 babybuddy/models.py:126
+#: nesture/models.py:122 nesture/models.py:123 nesture/models.py:124
+#: nesture/models.py:125 nesture/models.py:126
 #, python-format
 msgid "%(count)d Per Page"
 msgstr ""
 
-#: babybuddy/models.py:127
+#: nesture/models.py:127
 msgid "Show All"
 msgstr ""
 
-#: babybuddy/models.py:130
+#: nesture/models.py:130
 msgid "Items Per Page"
 msgstr ""
 
-#: babybuddy/models.py:134
+#: nesture/models.py:134
 #, python-brace-format
 msgid "{user}'s Settings"
 msgstr ""
 
-#: babybuddy/settings/base.py:194
+#: nesture/settings/base.py:194
 msgid "Brazilian Portuguese"
 msgstr ""
 
-#: babybuddy/settings/base.py:195
+#: nesture/settings/base.py:195
 msgid "Catalan"
 msgstr ""
 
-#: babybuddy/settings/base.py:196
+#: nesture/settings/base.py:196
 msgid "Croatian"
 msgstr ""
 
-#: babybuddy/settings/base.py:197
+#: nesture/settings/base.py:197
 msgid "Czech"
 msgstr ""
 
-#: babybuddy/settings/base.py:198
+#: nesture/settings/base.py:198
 msgid "Chinese (simplified)"
 msgstr ""
 
-#: babybuddy/settings/base.py:199
+#: nesture/settings/base.py:199
 msgid "Chinese (traditional)"
 msgstr ""
 
-#: babybuddy/settings/base.py:200
+#: nesture/settings/base.py:200
 msgid "Chinese (Taiwan)"
 msgstr ""
 
-#: babybuddy/settings/base.py:201
+#: nesture/settings/base.py:201
 msgid "Danish"
 msgstr ""
 
-#: babybuddy/settings/base.py:202
+#: nesture/settings/base.py:202
 msgid "Dutch"
 msgstr ""
 
-#: babybuddy/settings/base.py:203
+#: nesture/settings/base.py:203
 msgid "English (US)"
 msgstr ""
 
-#: babybuddy/settings/base.py:204
+#: nesture/settings/base.py:204
 msgid "English (UK)"
 msgstr ""
 
-#: babybuddy/settings/base.py:205
+#: nesture/settings/base.py:205
 msgid "French"
 msgstr ""
 
-#: babybuddy/settings/base.py:206
+#: nesture/settings/base.py:206
 msgid "Finnish"
 msgstr ""
 
-#: babybuddy/settings/base.py:207
+#: nesture/settings/base.py:207
 msgid "German"
 msgstr ""
 
-#: babybuddy/settings/base.py:208
+#: nesture/settings/base.py:208
 msgid "Hebrew"
 msgstr ""
 
-#: babybuddy/settings/base.py:209
+#: nesture/settings/base.py:209
 msgid "Hungarian"
 msgstr ""
 
-#: babybuddy/settings/base.py:210
+#: nesture/settings/base.py:210
 msgid "Italian"
 msgstr ""
 
-#: babybuddy/settings/base.py:211
+#: nesture/settings/base.py:211
 msgid "Korean"
 msgstr ""
 
-#: babybuddy/settings/base.py:212
+#: nesture/settings/base.py:212
 msgid "Japanese"
 msgstr ""
 
-#: babybuddy/settings/base.py:213
+#: nesture/settings/base.py:213
 msgid "Norwegian Bokmål"
 msgstr ""
 
-#: babybuddy/settings/base.py:214
+#: nesture/settings/base.py:214
 msgid "Polish"
 msgstr ""
 
-#: babybuddy/settings/base.py:215
+#: nesture/settings/base.py:215
 msgid "Portuguese"
 msgstr ""
 
-#: babybuddy/settings/base.py:216
+#: nesture/settings/base.py:216
 msgid "Russian"
 msgstr ""
 
-#: babybuddy/settings/base.py:217
+#: nesture/settings/base.py:217
 msgid "Serbian"
 msgstr ""
 
-#: babybuddy/settings/base.py:218
+#: nesture/settings/base.py:218
 msgid "Spanish"
 msgstr ""
 
-#: babybuddy/settings/base.py:219
+#: nesture/settings/base.py:219
 msgid "Swedish"
 msgstr ""
 
-#: babybuddy/settings/base.py:220
+#: nesture/settings/base.py:220
 msgid "Turkish"
 msgstr ""
 
-#: babybuddy/settings/base.py:221
+#: nesture/settings/base.py:221
 msgid "Ukrainian"
 msgstr ""
 
-#: babybuddy/site_settings.py:25
+#: nesture/site_settings.py:25
 msgid "Default minimum nap start time"
 msgstr ""
 
-#: babybuddy/site_settings.py:27
+#: nesture/site_settings.py:27
 msgid ""
 "The minimum default time that a sleep entry is consider a nap. If set the "
 "nap property will be preselected if the start time is within the bounds."
 msgstr ""
 
-#: babybuddy/site_settings.py:33
+#: nesture/site_settings.py:33
 msgid "Default maximum nap start time"
 msgstr ""
 
-#: babybuddy/site_settings.py:35
+#: nesture/site_settings.py:35
 msgid ""
 "The maximum default time that a sleep entry is consider a nap. If set the "
 "nap property will be preselected if the start time is within the bounds."
 msgstr ""
 
-#: babybuddy/site_settings.py:49
+#: nesture/site_settings.py:49
 msgid "Time diff between feedings based on end"
 msgstr ""
 
-#: babybuddy/site_settings.py:51
+#: nesture/site_settings.py:51
 msgid ""
 "Use feeding end instead of start time for displaying time between feedings"
 msgstr ""
 
-#: babybuddy/templates/admin/base_site.html:4
-#: babybuddy/templates/admin/base_site.html:8
-#: babybuddy/templates/babybuddy/nav-dropdown.html:363
+#: nesture/templates/admin/base_site.html:4
+#: nesture/templates/admin/base_site.html:8
+#: nesture/templates/nesture/nav-dropdown.html:363
 msgid "Database Admin"
 msgstr ""
 
-#: babybuddy/templates/babybuddy/base.html:50
+#: nesture/templates/nesture/base.html:50
 msgid "Home"
 msgstr ""
 
-#: babybuddy/templates/babybuddy/filter.html:20
+#: nesture/templates/nesture/filter.html:20
 msgid "Filter"
 msgstr ""
 
-#: babybuddy/templates/babybuddy/filter.html:21
+#: nesture/templates/nesture/filter.html:21
 msgid "Reset"
 msgstr ""
 
-#: babybuddy/templates/babybuddy/filter.html:32
+#: nesture/templates/nesture/filter.html:32
 msgid "Filters"
 msgstr ""
 
-#: babybuddy/templates/babybuddy/form.html:19
-#: babybuddy/templates/babybuddy/user_settings_form.html:90
+#: nesture/templates/nesture/form.html:19
+#: nesture/templates/nesture/user_settings_form.html:90
 msgid "Submit"
 msgstr ""
 
-#: babybuddy/templates/babybuddy/messages.html:19
-#: babybuddy/templates/babybuddy/messages.html:24
-#: babybuddy/templates/babybuddy/user_settings_form.html:18
-#: babybuddy/templates/babybuddy/user_settings_form.html:23
+#: nesture/templates/nesture/messages.html:19
+#: nesture/templates/nesture/messages.html:24
+#: nesture/templates/nesture/user_settings_form.html:18
+#: nesture/templates/nesture/user_settings_form.html:23
 msgid "Error"
 msgstr ""
 
-#: babybuddy/templates/babybuddy/messages.html:25
-#: babybuddy/templates/babybuddy/user_settings_form.html:23
+#: nesture/templates/nesture/messages.html:25
+#: nesture/templates/nesture/user_settings_form.html:23
 msgid "Some fields have errors. See below for details."
 msgstr ""
 
-#: babybuddy/templates/babybuddy/nav-dropdown.html:50 core/models.py:286
+#: nesture/templates/nesture/nav-dropdown.html:50 core/models.py:286
 #: core/models.py:290
 msgid "Diaper Change"
 msgstr "Nappy Change"
 
-#: babybuddy/templates/babybuddy/nav-dropdown.html:56
-#: babybuddy/templates/babybuddy/nav-dropdown.html:265 core/models.py:359
+#: nesture/templates/nesture/nav-dropdown.html:56
+#: nesture/templates/nesture/nav-dropdown.html:265 core/models.py:359
 #: core/models.py:363 core/templates/core/timer_detail.html:31
 msgid "Feeding"
 msgstr ""
 
-#: babybuddy/templates/babybuddy/nav-dropdown.html:60
-#: babybuddy/templates/babybuddy/nav-dropdown.html:271
+#: nesture/templates/nesture/nav-dropdown.html:60
+#: nesture/templates/nesture/nav-dropdown.html:271
 msgid "Bottle Feeding"
 msgstr ""
 
-#: babybuddy/templates/babybuddy/nav-dropdown.html:66
-#: babybuddy/templates/babybuddy/nav-dropdown.html:277
-#: babybuddy/templates/babybuddy/nav-dropdown.html:283 core/models.py:830
+#: nesture/templates/nesture/nav-dropdown.html:66
+#: nesture/templates/nesture/nav-dropdown.html:277
+#: nesture/templates/nesture/nav-dropdown.html:283 core/models.py:830
 #: core/models.py:859 core/templates/core/medication_confirm_delete.html:8
 #: core/templates/core/medication_form.html:12
 #: core/templates/core/medication_list.html:4
@@ -322,8 +322,8 @@ msgstr ""
 msgid "Medication"
 msgstr ""
 
-#: babybuddy/templates/babybuddy/nav-dropdown.html:72
-#: babybuddy/templates/babybuddy/nav-dropdown.html:290 core/models.py:523
+#: nesture/templates/nesture/nav-dropdown.html:72
+#: nesture/templates/nesture/nav-dropdown.html:290 core/models.py:523
 #: core/models.py:524 core/models.py:527
 #: core/templates/core/pumping_confirm_delete.html:8
 #: core/templates/core/pumping_form.html:12
@@ -336,15 +336,15 @@ msgstr ""
 msgid "Pumping"
 msgstr ""
 
-#: babybuddy/templates/babybuddy/nav-dropdown.html:78
-#: babybuddy/templates/babybuddy/nav-dropdown.html:152 core/models.py:468
+#: nesture/templates/nesture/nav-dropdown.html:78
+#: nesture/templates/nesture/nav-dropdown.html:152 core/models.py:468
 #: core/models.py:482 core/models.py:486 core/templates/core/note_list.html:29
 msgid "Note"
 msgstr ""
 
-#: babybuddy/templates/babybuddy/nav-dropdown.html:84
-#: babybuddy/templates/babybuddy/nav-dropdown.html:302
-#: babybuddy/templates/babybuddy/welcome.html:47 core/models.py:567
+#: nesture/templates/nesture/nav-dropdown.html:84
+#: nesture/templates/nesture/nav-dropdown.html:302
+#: nesture/templates/nesture/welcome.html:47 core/models.py:567
 #: core/models.py:568 core/models.py:571
 #: core/templates/core/sleep_confirm_delete.html:8
 #: core/templates/core/sleep_form.html:12 core/templates/core/sleep_list.html:4
@@ -353,9 +353,9 @@ msgstr ""
 msgid "Sleep"
 msgstr ""
 
-#: babybuddy/templates/babybuddy/nav-dropdown.html:90
-#: babybuddy/templates/babybuddy/nav-dropdown.html:314
-#: babybuddy/templates/babybuddy/welcome.html:57 core/models.py:724
+#: nesture/templates/nesture/nav-dropdown.html:90
+#: nesture/templates/nesture/nav-dropdown.html:314
+#: nesture/templates/nesture/welcome.html:57 core/models.py:724
 #: core/models.py:725 core/models.py:728
 #: core/templates/core/timer_detail.html:52
 #: core/templates/core/tummytime_confirm_delete.html:8
@@ -366,15 +366,15 @@ msgstr ""
 msgid "Tummy Time"
 msgstr ""
 
-#: babybuddy/templates/babybuddy/nav-dropdown.html:116
+#: nesture/templates/nesture/nav-dropdown.html:116
 #: core/templates/timeline/timeline.html:4
 #: core/templates/timeline/timeline.html:7
 #: dashboard/templates/dashboard/child_button_group.html:13
 msgid "Timeline"
 msgstr ""
 
-#: babybuddy/templates/babybuddy/nav-dropdown.html:126
-#: babybuddy/templates/babybuddy/nav-dropdown.html:133 core/models.py:215
+#: nesture/templates/nesture/nav-dropdown.html:126
+#: nesture/templates/nesture/nav-dropdown.html:133 core/models.py:215
 #: core/templates/core/child_confirm_delete.html:8
 #: core/templates/core/child_detail.html:6
 #: core/templates/core/child_form.html:12 core/templates/core/child_list.html:4
@@ -384,7 +384,7 @@ msgstr ""
 msgid "Children"
 msgstr ""
 
-#: babybuddy/templates/babybuddy/nav-dropdown.html:139 core/models.py:163
+#: nesture/templates/nesture/nav-dropdown.html:139 core/models.py:163
 #: core/models.py:214 core/models.py:255 core/models.py:312 core/models.py:382
 #: core/models.py:414 core/models.py:466 core/models.py:495 core/models.py:543
 #: core/models.py:597 core/models.py:631 core/models.py:700 core/models.py:748
@@ -404,7 +404,7 @@ msgstr ""
 msgid "Child"
 msgstr ""
 
-#: babybuddy/templates/babybuddy/nav-dropdown.html:146 core/models.py:169
+#: nesture/templates/nesture/nav-dropdown.html:146 core/models.py:169
 #: core/models.py:278 core/models.py:349 core/models.py:390 core/models.py:420
 #: core/models.py:483 core/models.py:515 core/models.py:558 core/models.py:605
 #: core/models.py:754 core/models.py:823
@@ -414,11 +414,11 @@ msgstr ""
 msgid "Notes"
 msgstr ""
 
-#: babybuddy/templates/babybuddy/nav-dropdown.html:164
+#: nesture/templates/nesture/nav-dropdown.html:164
 msgid "Measurements"
 msgstr ""
 
-#: babybuddy/templates/babybuddy/nav-dropdown.html:171 core/models.py:165
+#: nesture/templates/nesture/nav-dropdown.html:171 core/models.py:165
 #: core/models.py:177 core/models.py:178 core/models.py:181
 #: core/templates/core/bmi_confirm_delete.html:8
 #: core/templates/core/bmi_form.html:12 core/templates/core/bmi_list.html:4
@@ -430,11 +430,11 @@ msgstr ""
 msgid "BMI"
 msgstr ""
 
-#: babybuddy/templates/babybuddy/nav-dropdown.html:177
+#: nesture/templates/nesture/nav-dropdown.html:177
 msgid "BMI entry"
 msgstr ""
 
-#: babybuddy/templates/babybuddy/nav-dropdown.html:184 core/models.py:385
+#: nesture/templates/nesture/nav-dropdown.html:184 core/models.py:385
 #: core/models.py:398 core/models.py:399 core/models.py:402
 #: core/templates/core/head_circumference_confirm_delete.html:8
 #: core/templates/core/head_circumference_form.html:12
@@ -451,11 +451,11 @@ msgstr ""
 msgid "Head Circumference"
 msgstr ""
 
-#: babybuddy/templates/babybuddy/nav-dropdown.html:190
+#: nesture/templates/nesture/nav-dropdown.html:190
 msgid "Head Circumference entry"
 msgstr ""
 
-#: babybuddy/templates/babybuddy/nav-dropdown.html:197 core/models.py:416
+#: nesture/templates/nesture/nav-dropdown.html:197 core/models.py:416
 #: core/models.py:428 core/models.py:429 core/models.py:432
 #: core/templates/core/height_confirm_delete.html:8
 #: core/templates/core/height_form.html:12
@@ -470,11 +470,11 @@ msgstr ""
 msgid "Height"
 msgstr ""
 
-#: babybuddy/templates/babybuddy/nav-dropdown.html:203
+#: nesture/templates/nesture/nav-dropdown.html:203
 msgid "Height entry"
 msgstr ""
 
-#: babybuddy/templates/babybuddy/nav-dropdown.html:210 core/models.py:600
+#: nesture/templates/nesture/nav-dropdown.html:210 core/models.py:600
 #: core/models.py:613 core/models.py:614 core/models.py:617
 #: core/templates/core/temperature_confirm_delete.html:8
 #: core/templates/core/temperature_form.html:12
@@ -491,11 +491,11 @@ msgstr ""
 msgid "Temperature"
 msgstr ""
 
-#: babybuddy/templates/babybuddy/nav-dropdown.html:216
+#: nesture/templates/nesture/nav-dropdown.html:216
 msgid "Temperature reading"
 msgstr ""
 
-#: babybuddy/templates/babybuddy/nav-dropdown.html:223 core/models.py:750
+#: nesture/templates/nesture/nav-dropdown.html:223 core/models.py:750
 #: core/models.py:762 core/models.py:763 core/models.py:766
 #: core/templates/core/weight_confirm_delete.html:8
 #: core/templates/core/weight_form.html:12
@@ -510,25 +510,25 @@ msgstr ""
 msgid "Weight"
 msgstr ""
 
-#: babybuddy/templates/babybuddy/nav-dropdown.html:229
+#: nesture/templates/nesture/nav-dropdown.html:229
 msgid "Weight entry"
 msgstr ""
 
-#: babybuddy/templates/babybuddy/nav-dropdown.html:241
+#: nesture/templates/nesture/nav-dropdown.html:241
 msgid "Activities"
 msgstr ""
 
-#: babybuddy/templates/babybuddy/nav-dropdown.html:247
+#: nesture/templates/nesture/nav-dropdown.html:247
 #: reports/graphs/diaperchange_lifetimes.py:27
 msgid "Changes"
 msgstr ""
 
-#: babybuddy/templates/babybuddy/nav-dropdown.html:253
+#: nesture/templates/nesture/nav-dropdown.html:253
 msgid "Change"
 msgstr ""
 
-#: babybuddy/templates/babybuddy/nav-dropdown.html:259
-#: babybuddy/templates/babybuddy/welcome.html:37 core/models.py:360
+#: nesture/templates/nesture/nav-dropdown.html:259
+#: nesture/templates/nesture/welcome.html:37 core/models.py:360
 #: core/templates/core/feeding_confirm_delete.html:8
 #: core/templates/core/feeding_form.html:14
 #: core/templates/core/feeding_list.html:4
@@ -538,52 +538,52 @@ msgstr ""
 msgid "Feedings"
 msgstr ""
 
-#: babybuddy/templates/babybuddy/nav-dropdown.html:296
+#: nesture/templates/nesture/nav-dropdown.html:296
 msgid "Pumping entry"
 msgstr ""
 
-#: babybuddy/templates/babybuddy/nav-dropdown.html:308
+#: nesture/templates/nesture/nav-dropdown.html:308
 msgid "Sleep entry"
 msgstr ""
 
-#: babybuddy/templates/babybuddy/nav-dropdown.html:320
+#: nesture/templates/nesture/nav-dropdown.html:320
 msgid "Tummy Time entry"
 msgstr ""
 
-#: babybuddy/templates/babybuddy/nav-dropdown.html:343
-#: babybuddy/templates/babybuddy/user_add_device.html:7
-#: babybuddy/templates/babybuddy/user_list.html:16
-#: babybuddy/templates/babybuddy/user_password_form.html:7
-#: babybuddy/templates/babybuddy/user_settings_form.html:7 core/models.py:644
+#: nesture/templates/nesture/nav-dropdown.html:343
+#: nesture/templates/nesture/user_add_device.html:7
+#: nesture/templates/nesture/user_list.html:16
+#: nesture/templates/nesture/user_password_form.html:7
+#: nesture/templates/nesture/user_settings_form.html:7 core/models.py:644
 #: core/templates/core/timer_list.html:28
 msgid "User"
 msgstr ""
 
-#: babybuddy/templates/babybuddy/nav-dropdown.html:347
+#: nesture/templates/nesture/nav-dropdown.html:347
 msgid "Password"
 msgstr ""
 
-#: babybuddy/templates/babybuddy/nav-dropdown.html:349
-#: babybuddy/templates/babybuddy/user_add_device.html:4
-#: babybuddy/templates/babybuddy/user_add_device.html:8
-#: babybuddy/templates/babybuddy/user_add_device.html:11
+#: nesture/templates/nesture/nav-dropdown.html:349
+#: nesture/templates/nesture/user_add_device.html:4
+#: nesture/templates/nesture/user_add_device.html:8
+#: nesture/templates/nesture/user_add_device.html:11
 msgid "Add a device"
 msgstr ""
 
-#: babybuddy/templates/babybuddy/nav-dropdown.html:352
+#: nesture/templates/nesture/nav-dropdown.html:352
 msgid "Logout"
 msgstr ""
 
-#: babybuddy/templates/babybuddy/nav-dropdown.html:354
-#: babybuddy/templates/dbsettings/site_settings.html:7
+#: nesture/templates/nesture/nav-dropdown.html:354
+#: nesture/templates/dbsettings/site_settings.html:7
 msgid "Site"
 msgstr ""
 
-#: babybuddy/templates/babybuddy/nav-dropdown.html:355
+#: nesture/templates/nesture/nav-dropdown.html:355
 msgid "API Browser"
 msgstr ""
 
-#: babybuddy/templates/babybuddy/nav-dropdown.html:359 core/forms.py:138
+#: nesture/templates/nesture/nav-dropdown.html:359 core/forms.py:138
 #: core/models.py:123 core/templates/core/bmi_list.html:29
 #: core/templates/core/diaperchange_list.html:33
 #: core/templates/core/feeding_list.html:39
@@ -603,32 +603,32 @@ msgstr ""
 msgid "Tags"
 msgstr ""
 
-#: babybuddy/templates/babybuddy/nav-dropdown.html:361
-#: babybuddy/templates/babybuddy/user_confirm_delete.html:8
-#: babybuddy/templates/babybuddy/user_confirm_unlock.html:8
-#: babybuddy/templates/babybuddy/user_form.html:12
-#: babybuddy/templates/babybuddy/user_list.html:4
-#: babybuddy/templates/babybuddy/user_list.html:7
+#: nesture/templates/nesture/nav-dropdown.html:361
+#: nesture/templates/nesture/user_confirm_delete.html:8
+#: nesture/templates/nesture/user_confirm_unlock.html:8
+#: nesture/templates/nesture/user_form.html:12
+#: nesture/templates/nesture/user_list.html:4
+#: nesture/templates/nesture/user_list.html:7
 msgid "Users"
 msgstr ""
 
-#: babybuddy/templates/babybuddy/nav-dropdown.html:365
+#: nesture/templates/nesture/nav-dropdown.html:365
 msgid "Support"
 msgstr ""
 
-#: babybuddy/templates/babybuddy/nav-dropdown.html:367
+#: nesture/templates/nesture/nav-dropdown.html:367
 msgid "Source Code"
 msgstr ""
 
-#: babybuddy/templates/babybuddy/nav-dropdown.html:369
+#: nesture/templates/nesture/nav-dropdown.html:369
 msgid "Chat / Support"
 msgstr ""
 
-#: babybuddy/templates/babybuddy/paginator.html:11
+#: nesture/templates/nesture/paginator.html:11
 msgid "First"
 msgstr ""
 
-#: babybuddy/templates/babybuddy/paginator.html:18
+#: nesture/templates/nesture/paginator.html:18
 #: core/templates/core/diaperchange_list.html:32
 #: core/templates/core/feeding_list.html:38
 #: core/templates/core/pumping_list.html:30
@@ -646,7 +646,7 @@ msgstr ""
 msgid "Previous"
 msgstr ""
 
-#: babybuddy/templates/babybuddy/paginator.html:35
+#: nesture/templates/nesture/paginator.html:35
 #: core/templates/timeline/_timeline.html:15
 #: core/templates/timeline/_timeline.html:17
 #: core/templates/timeline/_timeline.html:85
@@ -659,34 +659,34 @@ msgstr ""
 msgid "Next"
 msgstr ""
 
-#: babybuddy/templates/babybuddy/paginator.html:43
+#: nesture/templates/nesture/paginator.html:43
 msgid "Last"
 msgstr ""
 
-#: babybuddy/templates/babybuddy/user_add_device.html:13
+#: nesture/templates/nesture/user_add_device.html:13
 msgid "Authentication Methods"
 msgstr ""
 
-#: babybuddy/templates/babybuddy/user_add_device.html:16
-#: babybuddy/templates/babybuddy/user_settings_form.html:80
+#: nesture/templates/nesture/user_add_device.html:16
+#: nesture/templates/nesture/user_settings_form.html:80
 msgid "Key"
 msgstr ""
 
-#: babybuddy/templates/babybuddy/user_add_device.html:23
-#: babybuddy/templates/babybuddy/user_settings_form.html:85
+#: nesture/templates/nesture/user_add_device.html:23
+#: nesture/templates/nesture/user_settings_form.html:85
 msgid "Regenerate"
 msgstr ""
 
-#: babybuddy/templates/babybuddy/user_add_device.html:28
+#: nesture/templates/nesture/user_add_device.html:28
 msgid "Login QR code"
 msgstr ""
 
-#: babybuddy/templates/babybuddy/user_confirm_delete.html:4
+#: nesture/templates/nesture/user_confirm_delete.html:4
 msgid "Delete User"
 msgstr ""
 
-#: babybuddy/templates/babybuddy/user_confirm_delete.html:11
-#: babybuddy/templates/babybuddy/user_confirm_delete.html:17
+#: nesture/templates/nesture/user_confirm_delete.html:11
+#: nesture/templates/nesture/user_confirm_delete.html:17
 #: core/templates/core/bmi_confirm_delete.html:10
 #: core/templates/core/bmi_confirm_delete.html:16
 #: core/templates/core/child_confirm_delete.html:13
@@ -721,8 +721,8 @@ msgstr ""
 msgid "Delete"
 msgstr ""
 
-#: babybuddy/templates/babybuddy/user_confirm_delete.html:18
-#: babybuddy/templates/babybuddy/user_confirm_unlock.html:19
+#: nesture/templates/nesture/user_confirm_delete.html:18
+#: nesture/templates/nesture/user_confirm_unlock.html:19
 #: core/templates/core/bmi_confirm_delete.html:17
 #: core/templates/core/child_confirm_delete.html:31
 #: core/templates/core/diaperchange_confirm_delete.html:17
@@ -741,25 +741,25 @@ msgstr ""
 msgid "Cancel"
 msgstr ""
 
-#: babybuddy/templates/babybuddy/user_confirm_unlock.html:4
+#: nesture/templates/nesture/user_confirm_unlock.html:4
 msgid "Unlock User"
 msgstr ""
 
-#: babybuddy/templates/babybuddy/user_confirm_unlock.html:11
-#: babybuddy/templates/babybuddy/user_confirm_unlock.html:17
-#: babybuddy/templates/babybuddy/user_form.html:28
+#: nesture/templates/nesture/user_confirm_unlock.html:11
+#: nesture/templates/nesture/user_confirm_unlock.html:17
+#: nesture/templates/nesture/user_form.html:28
 msgid "Unlock"
 msgstr ""
 
-#: babybuddy/templates/babybuddy/user_form.html:7
-#: babybuddy/templates/babybuddy/user_form.html:18
-#: babybuddy/templates/babybuddy/user_form.html:35
-#: babybuddy/templates/babybuddy/user_list.html:68
+#: nesture/templates/nesture/user_form.html:7
+#: nesture/templates/nesture/user_form.html:18
+#: nesture/templates/nesture/user_form.html:35
+#: nesture/templates/nesture/user_list.html:68
 msgid "Create User"
 msgstr ""
 
-#: babybuddy/templates/babybuddy/user_form.html:16
-#: babybuddy/templates/babybuddy/user_form.html:32
+#: nesture/templates/nesture/user_form.html:16
+#: nesture/templates/nesture/user_form.html:32
 #: core/templates/core/bmi_form.html:15 core/templates/core/child_form.html:18
 #: core/templates/core/diaperchange_form.html:15
 #: core/templates/core/feeding_form.html:17
@@ -777,37 +777,37 @@ msgstr ""
 msgid "Update"
 msgstr ""
 
-#: babybuddy/templates/babybuddy/user_form.html:26
+#: nesture/templates/nesture/user_form.html:26
 msgid "User locked."
 msgstr ""
 
-#: babybuddy/templates/babybuddy/user_list.html:17
+#: nesture/templates/nesture/user_list.html:17
 #: core/templates/core/child_list.html:26
 msgid "First Name"
 msgstr ""
 
-#: babybuddy/templates/babybuddy/user_list.html:18
+#: nesture/templates/nesture/user_list.html:18
 #: core/templates/core/child_list.html:27
 msgid "Last Name"
 msgstr ""
 
-#: babybuddy/templates/babybuddy/user_list.html:19
+#: nesture/templates/nesture/user_list.html:19
 msgid "Email"
 msgstr ""
 
-#: babybuddy/templates/babybuddy/user_list.html:21
+#: nesture/templates/nesture/user_list.html:21
 msgid "Staff"
 msgstr ""
 
-#: babybuddy/templates/babybuddy/user_list.html:22 core/models.py:639
+#: nesture/templates/nesture/user_list.html:22 core/models.py:639
 msgid "Active"
 msgstr ""
 
-#: babybuddy/templates/babybuddy/user_list.html:23
+#: nesture/templates/nesture/user_list.html:23
 msgid "Locked"
 msgstr ""
 
-#: babybuddy/templates/babybuddy/user_list.html:24
+#: nesture/templates/nesture/user_list.html:24
 #: core/templates/core/bmi_list.html:23 core/templates/core/bmi_list.html:38
 #: core/templates/core/child_list.html:29
 #: core/templates/core/child_list.html:53
@@ -836,45 +836,45 @@ msgstr ""
 msgid "Actions"
 msgstr ""
 
-#: babybuddy/templates/babybuddy/user_list.html:59
+#: nesture/templates/nesture/user_list.html:59
 msgid "No users found."
 msgstr ""
 
-#: babybuddy/templates/babybuddy/user_password_form.html:4
-#: babybuddy/templates/babybuddy/user_password_form.html:8
-#: babybuddy/templates/babybuddy/user_password_form.html:11
+#: nesture/templates/nesture/user_password_form.html:4
+#: nesture/templates/nesture/user_password_form.html:8
+#: nesture/templates/nesture/user_password_form.html:11
 msgid "Change Password"
 msgstr ""
 
-#: babybuddy/templates/babybuddy/user_settings_form.html:4
-#: babybuddy/templates/babybuddy/user_settings_form.html:11
+#: nesture/templates/nesture/user_settings_form.html:4
+#: nesture/templates/nesture/user_settings_form.html:11
 msgid "User Settings"
 msgstr ""
 
-#: babybuddy/templates/babybuddy/user_settings_form.html:27
+#: nesture/templates/nesture/user_settings_form.html:27
 msgid "User Profile"
 msgstr ""
 
-#: babybuddy/templates/babybuddy/user_settings_form.html:78
+#: nesture/templates/nesture/user_settings_form.html:78
 msgid "API"
 msgstr ""
 
-#: babybuddy/templates/babybuddy/welcome.html:4
-#: babybuddy/templates/babybuddy/welcome.html:7
+#: nesture/templates/nesture/welcome.html:4
+#: nesture/templates/nesture/welcome.html:7
 msgid "Welcome!"
 msgstr ""
 
-#: babybuddy/templates/babybuddy/welcome.html:12
-msgid "Welcome to Baby Buddy!"
+#: nesture/templates/nesture/welcome.html:12
+msgid "Welcome to Nesture!"
 msgstr ""
 
-#: babybuddy/templates/babybuddy/welcome.html:14
+#: nesture/templates/nesture/welcome.html:14
 msgid ""
 "Learn about and predict baby's needs without (<em>as much</em>) guess work "
-"by using Baby Buddy to track —"
+"by using Nesture to track —"
 msgstr ""
 
-#: babybuddy/templates/babybuddy/welcome.html:27 core/models.py:287
+#: nesture/templates/nesture/welcome.html:27 core/models.py:287
 #: core/templates/core/diaperchange_confirm_delete.html:8
 #: core/templates/core/diaperchange_form.html:12
 #: core/templates/core/diaperchange_list.html:4
@@ -885,213 +885,213 @@ msgstr ""
 msgid "Diaper Changes"
 msgstr "Nappy Changes"
 
-#: babybuddy/templates/babybuddy/welcome.html:64
+#: nesture/templates/nesture/welcome.html:64
 msgid ""
-"As the amount of entries grows, Baby Buddy will help parents and caregivers "
+"As the amount of entries grows, Nesture will help parents and caregivers "
 "to identify small patterns in baby's habits using the dashboard and graphs. "
-"Baby Buddy is mobile-friendly and uses a dark theme to help weary moms and "
+"Nesture is mobile-friendly and uses a dark theme to help weary moms and "
 "dads with 2AM feedings and changings. To get started, just click the button "
 "below to add your first (or second, third, etc.) child!"
 msgstr ""
-"As the amount of entries grows, Baby Buddy will help parents and caregivers "
+"As the amount of entries grows, Nesture will help parents and caregivers "
 "to identify small patterns in baby's habits using the dashboard and graphs. "
-"Baby Buddy is mobile-friendly and uses a dark theme to help weary mums and "
+"Nesture is mobile-friendly and uses a dark theme to help weary mums and "
 "dads with 2AM feedings and changings. To get started, just click the button "
 "below to add your first (or second, third, etc.) child!"
 
-#: babybuddy/templates/babybuddy/welcome.html:76
+#: nesture/templates/nesture/welcome.html:76
 #: core/templates/core/child_form.html:7 core/templates/core/child_form.html:20
 #: core/templates/core/child_form.html:29
 msgid "Add a Child"
 msgstr ""
 
-#: babybuddy/templates/dbsettings/site_settings.html:4
-#: babybuddy/templates/dbsettings/site_settings.html:11
+#: nesture/templates/dbsettings/site_settings.html:4
+#: nesture/templates/dbsettings/site_settings.html:11
 msgid "Site Settings"
 msgstr ""
 
-#: babybuddy/templates/error/400.html:4 babybuddy/templates/error/400.html:7
+#: nesture/templates/error/400.html:4 nesture/templates/error/400.html:7
 msgid "Bad Request"
 msgstr ""
 
-#: babybuddy/templates/error/403.html:4 babybuddy/templates/error/403.html:7
+#: nesture/templates/error/403.html:4 nesture/templates/error/403.html:7
 msgid "Permission Denied"
 msgstr ""
 
-#: babybuddy/templates/error/403.html:9
+#: nesture/templates/error/403.html:9
 msgid ""
 "You do not have permission to access this resource. Contact a site "
 "administrator for assistance."
 msgstr ""
 
-#: babybuddy/templates/error/403_csrf_bad_origin.html:10
+#: nesture/templates/error/403_csrf_bad_origin.html:10
 msgid "How to Fix"
 msgstr ""
 
-#: babybuddy/templates/error/403_csrf_bad_origin.html:11
+#: nesture/templates/error/403_csrf_bad_origin.html:11
 #, python-format
 msgid ""
 "Add %(value)s to the %(variable)s environment variable. If multiple origins "
 "are required separate with commas."
 msgstr ""
 
-#: babybuddy/templates/error/404.html:4 babybuddy/templates/error/404.html:7
+#: nesture/templates/error/404.html:4 nesture/templates/error/404.html:7
 msgid "Page Not Found"
 msgstr ""
 
-#: babybuddy/templates/error/404.html:9
+#: nesture/templates/error/404.html:9
 #, python-format
 msgid "The path %(path)s does not exist."
 msgstr ""
 
-#: babybuddy/templates/error/500.html:4 babybuddy/templates/error/500.html:7
+#: nesture/templates/error/500.html:4 nesture/templates/error/500.html:7
 msgid "Server Error"
 msgstr ""
 
-#: babybuddy/templates/error/base.html:16
-msgid "Return to Baby Buddy"
+#: nesture/templates/error/base.html:16
+msgid "Return to Nesture"
 msgstr ""
 
-#: babybuddy/templates/error/lockout.html:4
+#: nesture/templates/error/lockout.html:4
 msgid "Too Many Login Attempts"
 msgstr ""
 
-#: babybuddy/templates/registration/login.html:18
+#: nesture/templates/registration/login.html:18
 msgid "Login"
 msgstr ""
 
-#: babybuddy/templates/registration/login.html:21
+#: nesture/templates/registration/login.html:21
 msgid "Forgot your password?"
 msgstr ""
 
-#: babybuddy/templates/registration/password_reset_complete.html:4
+#: nesture/templates/registration/password_reset_complete.html:4
 msgid "Password Reset Successfully!"
 msgstr ""
 
-#: babybuddy/templates/registration/password_reset_complete.html:8
+#: nesture/templates/registration/password_reset_complete.html:8
 msgid "Your password has been set. You may go ahead and log in now."
 msgstr ""
 
-#: babybuddy/templates/registration/password_reset_complete.html:10
+#: nesture/templates/registration/password_reset_complete.html:10
 msgid "Log in"
 msgstr ""
 
-#: babybuddy/templates/registration/password_reset_confirm.html:4
+#: nesture/templates/registration/password_reset_confirm.html:4
 msgid "Password Reset"
 msgstr ""
 
-#: babybuddy/templates/registration/password_reset_confirm.html:12
+#: nesture/templates/registration/password_reset_confirm.html:12
 msgid "Oh no!"
 msgstr ""
 
-#: babybuddy/templates/registration/password_reset_confirm.html:12
+#: nesture/templates/registration/password_reset_confirm.html:12
 msgid "The two passwords did not match."
 msgstr ""
 
-#: babybuddy/templates/registration/password_reset_confirm.html:12
+#: nesture/templates/registration/password_reset_confirm.html:12
 msgid "Please try again."
 msgstr ""
 
-#: babybuddy/templates/registration/password_reset_confirm.html:17
+#: nesture/templates/registration/password_reset_confirm.html:17
 msgid "Enter your new password in each field below."
 msgstr ""
 
-#: babybuddy/templates/registration/password_reset_confirm.html:29
-#: babybuddy/templates/registration/password_reset_form.html:23
+#: nesture/templates/registration/password_reset_confirm.html:29
+#: nesture/templates/registration/password_reset_form.html:23
 msgid "Reset Password"
 msgstr ""
 
-#: babybuddy/templates/registration/password_reset_done.html:4
+#: nesture/templates/registration/password_reset_done.html:4
 msgid "Reset Email Sent"
 msgstr ""
 
-#: babybuddy/templates/registration/password_reset_done.html:9
+#: nesture/templates/registration/password_reset_done.html:9
 msgid ""
 "We've emailed you instructions for setting your password, if an account "
 "exists with the email you entered. You should receive them shortly."
 msgstr ""
 
-#: babybuddy/templates/registration/password_reset_done.html:16
+#: nesture/templates/registration/password_reset_done.html:16
 msgid ""
 "If you don't receive an email, please make sure you've entered the address "
 "you registered with, and check your spam folder."
 msgstr ""
 
-#: babybuddy/templates/registration/password_reset_email.html:3
+#: nesture/templates/registration/password_reset_email.html:3
 #, python-format
 msgid ""
 "You're receiving this email because you requested a password reset for your "
 "user account at %(site_name)s."
 msgstr ""
 
-#: babybuddy/templates/registration/password_reset_email.html:4
+#: nesture/templates/registration/password_reset_email.html:4
 msgid "Please go to the following page and choose a new password:"
 msgstr ""
 
-#: babybuddy/templates/registration/password_reset_email.html:8
+#: nesture/templates/registration/password_reset_email.html:8
 msgid "Your username, in case you’ve forgotten:"
 msgstr ""
 
-#: babybuddy/templates/registration/password_reset_email.html:9
-msgid "Thanks for using Baby Buddy!"
+#: nesture/templates/registration/password_reset_email.html:9
+msgid "Thanks for using Nesture!"
 msgstr ""
 
-#: babybuddy/templates/registration/password_reset_form.html:4
+#: nesture/templates/registration/password_reset_form.html:4
 msgid "Forgot Password"
 msgstr ""
 
-#: babybuddy/templates/registration/password_reset_form.html:9
+#: nesture/templates/registration/password_reset_form.html:9
 msgid ""
 "Enter your account email address in the form below. If the address is valid, "
 "you will receive instructions for resetting your password."
 msgstr ""
 
-#: babybuddy/templatetags/babybuddy.py:94
+#: nesture/templatetags/nesture.py:94
 #, python-format
 msgid "Are you sure you want to delete %(name)s?"
 msgstr ""
 
-#: babybuddy/templatetags/babybuddy.py:104
+#: nesture/templatetags/nesture.py:104
 #, python-format
 msgid "Are you sure you want to unlock %(name)s?"
 msgstr ""
 
-#: babybuddy/views.py:55
+#: nesture/views.py:55
 msgid "Forbidden"
 msgstr ""
 
-#: babybuddy/views.py:56
+#: nesture/views.py:56
 msgid "CSRF verification failed. Request aborted."
 msgstr ""
 
-#: babybuddy/views.py:119
+#: nesture/views.py:119
 #, python-format
 msgid "User %(username)s added!"
 msgstr ""
 
-#: babybuddy/views.py:130
+#: nesture/views.py:130
 #, python-format
 msgid "User %(username)s updated."
 msgstr ""
 
-#: babybuddy/views.py:145
+#: nesture/views.py:145
 msgid "User unlocked."
 msgstr ""
 
-#: babybuddy/views.py:169
+#: nesture/views.py:169
 #, python-brace-format
 msgid "User {user} deleted."
 msgstr ""
 
-#: babybuddy/views.py:190
+#: nesture/views.py:190
 msgid "Password updated."
 msgstr ""
 
-#: babybuddy/views.py:204
+#: nesture/views.py:204
 msgid "User API key regenerated."
 msgstr ""
 
-#: babybuddy/views.py:245
+#: nesture/views.py:245
 msgid "Settings saved!"
 msgstr ""
 

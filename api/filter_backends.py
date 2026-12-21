@@ -29,7 +29,7 @@ class FilterBackend(DjangoFilterBackend):
     ``openapi-schema.yml``, and it can be deleted wholesale afterwards.
 
     Adapted from django-filter 24.3's ``DjangoFilterBackend``, which is
-    distributed under the BSD license, like Baby Buddy itself.
+    distributed under the BSD license, like Nesture itself.
     """
 
     def get_schema_operation_parameters(self, view):

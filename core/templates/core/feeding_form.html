@@ -1,4 +1,4 @@
-{% extends "babybuddy/page.html" %}
+{% extends "nesture/page.html" %}
 {% load datetime i18n %}
 {% block title %}
     {% if request.resolver_match.url_name == "feeding-update" %}
@@ -29,5 +29,5 @@
     {% else %}
         <h1>{% trans "Add a Feeding" %}</h1>
     {% endif %}
-    {% include "babybuddy/form.html" %}
+    {% include "nesture/form.html" %}
 {% endblock %}

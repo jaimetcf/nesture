@@ -1,13 +1,13 @@
 # Import/Export
 
-Baby Buddy uses the [django-import-export application](https://django-import-export.readthedocs.io/)
+Nesture uses the [django-import-export application](https://django-import-export.readthedocs.io/)
 to provide import and export functionality.
 
 ## Export
 
-Export actions are accessible from Baby Buddy's "Database Admin" area (the
+Export actions are accessible from Nesture's "Database Admin" area (the
 Django admin interface). For example, to export all diaper change entries from
-Baby Buddy as an Excel file:
+Nesture as an Excel file:
 
 1. Log in as a user with "staff" access.
 
@@ -27,7 +27,7 @@ or many individual records and select "Export selected Diaper Changes" from the
 
 ## Import
 
-Import actions are accessible from Baby Buddy's "Database Admin" area (the
+Import actions are accessible from Nesture's "Database Admin" area (the
 Django admin interface). From the list of entry types in the Database Admin,
 select the type to import and click the "Import" button on the list page. The
 import screen for a particular type will list the fields generally expected to
@@ -39,5 +39,5 @@ and formats. All rows will be checked for errors on import and any issues will
 be reported on screen and will need to be resolved before the import can be
 performed.
 
-See the [example import files](https://github.com/babybuddy/babybuddy/tree/master/core/tests/import)
+See the [example import files](https://github.com/jaimetcf/nesture/tree/master/core/tests/import)
 used for tests to get an idea of the expected data format.

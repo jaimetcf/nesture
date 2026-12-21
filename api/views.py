@@ -13,7 +13,7 @@ from rest_framework.settings import api_settings
 from rest_framework.validators import UniqueTogetherValidator
 
 from core import models
-from babybuddy import models as babybuddy_models
+from nesture import models as nesture_models
 from webhooks import models as webhooks_models
 
 from . import serializers, filters
@@ -234,13 +234,11 @@ class ProfileView(views.APIView):
     action = "get"
     basename = "profile"
 
-    queryset = babybuddy_models.Settings.objects.all()
+    queryset = nesture_models.Settings.objects.all()
     serializer_class = serializers.ProfileSerializer
 
     def get(self, request):
-        settings = get_object_or_404(
-            babybuddy_models.Settings.objects, user=request.user
-        )
+        settings = get_object_or_404(nesture_models.Settings.objects, user=request.user)
         serializer = self.serializer_class(settings)
         return Response(serializer.data)
 
@@ -291,7 +289,7 @@ class CaregiverViewSet(
         return (
             get_user_model()
             .objects.filter(
-                groups__name=settings.BABY_BUDDY["CAREGIVER_GROUP_NAME"],
+                groups__name=settings.NESTURE["CAREGIVER_GROUP_NAME"],
                 is_staff=False,
                 is_superuser=False,
             )

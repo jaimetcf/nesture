@@ -1,33 +1,22 @@
-<img src="babybuddy/static_src/logo/icon.png" height="150" align="left">
+<img src="nesture/static_src/logo/icon.png" height="150" align="left">
 
-# Baby Buddy
+# Nesture
 
 [![License](https://img.shields.io/badge/License-BSD%202--Clause-orange.svg)](https://opensource.org/licenses/BSD-2-Clause)
-[![Gitter](https://img.shields.io/gitter/room/nwjs/nw.js.svg)](https://gitter.im/babybuddy/Lobby)
-[![CI Status](https://github.com/babybuddy/babybuddy/actions/workflows/ci.yml/badge.svg)](https://github.com/babybuddy/babybuddy/actions/workflows/ci.yml)
-[![Coverage Status](https://coveralls.io/repos/github/babybuddy/babybuddy/badge.svg?branch=master)](https://coveralls.io/github/babybuddy/babybuddy?branch=master)
-[![Open in GitHub Codespaces ready-to-code](https://img.shields.io/badge/Codespace-ready--to--code-blue?logo=github)](https://codespaces.new/babybuddy/babybuddy?quickstart=1)
+[![CI Status](https://github.com/jaimetcf/nesture/actions/workflows/ci.yml/badge.svg)](https://github.com/jaimetcf/nesture/actions/workflows/ci.yml)
 [![Code style: black](https://img.shields.io/badge/code%20style-black-000000.svg)](https://github.com/psf/black)
 
 A buddy for babies! Helps caregivers track sleep, feedings, diaper changes,
 tummy time and more to learn about and predict baby's needs without (_as much_)
 guess work.
 
-![Baby Buddy desktop view](screenshot.png)
+![Nesture desktop view](screenshot.png)
 
-![Baby Buddy mobile views](screenshot_mobile.png)
-
-## 👾 Demo
-
-A [demo of Baby Buddy](https://demo.baby-buddy.net) is available. The demo instance
-resets every hour. Login credentials are:
-
-- Username: `admin`
-- Password: `admin`
+![Nesture mobile views](screenshot_mobile.png)
 
 ## 📘 Documentation
 
-Visit [https://docs.baby-buddy.net](https://docs.baby-buddy.net) for full documentation.
+Visit [https://github.com/jaimetcf/nesture/tree/master/docs](https://github.com/jaimetcf/nesture/tree/master/docs) for full documentation.
 
 ### Additional documentation
 
@@ -36,24 +25,24 @@ Visit [https://docs.baby-buddy.net](https://docs.baby-buddy.net) for full docume
 
 ## 🗺️ Languages
 
-Baby Buddy is available in a variety of languages thanks to the efforts of numerous
+Nesture is available in a variety of languages thanks to the efforts of numerous
 translators. Language can be set on a per-user basis from the user settings page
-(`/user/settings/`). See [Contributing](https://docs.baby-buddy.net/contributing/translation/)
+(`/user/settings/`). See [Contributing](https://github.com/jaimetcf/nesture/blob/master/docs/contributing/translation.md)
 for information about how to create/update translations.
 
 ### Available languages
 
 :saudi_arabia: Arabic, :brazil: Brazilian Portuguese, :es: Catalan, :cn: Chinese (simplified), :hong_kong: Chinese (traditional), :taiwan: Chinese (Taiwan), :croatia: Croatian, :czech_republic: Czech, :denmark: Danish, :netherlands: Dutch, :uk: English (U.K.), :us: English (U.S.) (base), :finland: Finnish, :fr: French, :de: German, :israel: Hebrew, :hungary: Hungarian, :indonesia: Indonesian, :it: Italian, :jp: Japanese, :kr: Korean, :norway: Norwegian Bokmål, :poland: Polish, :portugal: Portuguese, :ru: Russian, :serbia: Serbian, :mexico: :es: Spanish, :sweden: Swedish, :tr: Turkish, :ukraine: Ukrainian
 
-## 🌐 Baby Buddy on the Web
+## 🌐 Nesture on the Web
 
-This is a non-exhaustive list of neat projects and blog posts that either extend
-or use Baby Buddy in fun ways. If you have a project to share please open a PR
-adding it here or reach out via GitHub Issues or Discussions or on Gitter!
+These projects and posts were made for Baby Buddy, the project Nesture is based
+on. They have not been tested with Nesture, and some may need changes to work
+with it.
 
 ### AI
 
-- [Baby Buddy MCP server](https://github.com/babybuddy/babybuddy-mcp) - A [Model Context Protocol](https://modelcontextprotocol.io) server for logging and querying Baby Buddy data with AI assistants. See the [MCP documentation](https://docs.baby-buddy.net/mcp/).
+- [Baby Buddy MCP server](https://github.com/babybuddy/babybuddy-mcp) - A [Model Context Protocol](https://modelcontextprotocol.io) server for logging and querying Baby Buddy data with AI assistants. See the [MCP documentation](https://github.com/jaimetcf/nesture/blob/master/docs/mcp.md).
 
 ### Smart home
 
@@ -81,7 +70,7 @@ adding it here or reach out via GitHub Issues or Discussions or on Gitter!
 
 ### Videos
 
-- [Baby Buddy: Keep Records of Your Child/Baby's Growth and Activities](https://www.youtube.com/watch?v=sO6rjn2s6-k)
+- [Nesture: Keep Records of Your Child/Baby's Growth and Activities](https://www.youtube.com/watch?v=sO6rjn2s6-k)
 
 ### Other
 
@@ -96,22 +85,9 @@ adding it here or reach out via GitHub Issues or Discussions or on Gitter!
 ## 🔐 Reporting Vulnerabilities
 
 See [SECURITY.md](SECURITY.md) for information about where and how to report
-potential Baby Buddy vulnerabilities.
+potential Nesture vulnerabilities.
 
-## ❤️ Support
+## 🙏 Attribution
 
-### Contribution and sponsorship
-
-Contribute or sponsor Baby Buddy's contributors using any of the following methods:
-
-- [Sponsor @babybuddy on GitHub](https://github.com/sponsors/babybuddy)
-- [Sponsor @cdubz on GitHub](https://github.com/sponsors/cdubz)
-- [Contribute on Open Collective](https://opencollective.com/babybuddy)
-
-### Tools and infrastructure
-
-The following organizations and services support Baby Buddy contributors in various ways (software licensing, service credits, etc.).
-
-_Some of the links below use referral codes -- all referral proceeds are treated as contributions to the Baby Buddy project._
-
-[![POEditor](https://poeditor.com/public/images/ui/logos/logo_dark.svg)](https://poeditor.com/)
+Nesture is based on [Baby Buddy](https://github.com/babybuddy/babybuddy), and is
+used under the same [BSD 2-Clause license](/LICENSE).

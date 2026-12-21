@@ -1,4 +1,4 @@
-{% extends "babybuddy/page.html" %}
+{% extends "nesture/page.html" %}
 {% load breadcrumb duration i18n imagekit static %}
 {% block title %}{{ object }}{% endblock %}
 {% block breadcrumbs %}
@@ -15,7 +15,7 @@
                     {% thumbnail '150x150' object.picture as thumb %}
                         <img src="{{ thumb.url }}" class="child-photo img-fluid rounded-circle" />
                     {% else %}
-                        <img src="{% static 'babybuddy/img/core/child-placeholder.png' %}"
+                        <img src="{% static 'nesture/img/core/child-placeholder.png' %}"
                              class="child-photo img-fluid rounded-circle" />
                     {% endif %}
                     <div class="child-name display-4">{{ object }}</div>

@@ -12,8 +12,8 @@ from django.views.generic.base import RedirectView, TemplateView
 from django.views.generic.detail import DetailView
 from django.views.generic.edit import CreateView, UpdateView, DeleteView, FormView
 
-from babybuddy.mixins import LoginRequiredMixin, PermissionRequiredMixin
-from babybuddy.views import BabyBuddyFilterView, BabyBuddyPaginatedView
+from nesture.mixins import LoginRequiredMixin, PermissionRequiredMixin
+from nesture.views import NestureFilterView, NesturePaginatedView
 from core import filters, forms, models, timeline
 from core.utils import annotate_previous
 
@@ -103,7 +103,7 @@ class CoreDeleteView(PermissionRequiredMixin, SuccessMessageMixin, DeleteView):
         }
 
 
-class BMIList(PermissionRequiredMixin, BabyBuddyPaginatedView, BabyBuddyFilterView):
+class BMIList(PermissionRequiredMixin, NesturePaginatedView, NestureFilterView):
     model = models.BMI
     template_name = "core/bmi_list.html"
     permission_required = ("core.view_bmi",)
@@ -130,7 +130,7 @@ class BMIDelete(CoreDeleteView):
     success_url = reverse_lazy("core:bmi-list")
 
 
-class ChildList(PermissionRequiredMixin, BabyBuddyPaginatedView, BabyBuddyFilterView):
+class ChildList(PermissionRequiredMixin, NesturePaginatedView, NestureFilterView):
     model = models.Child
     template_name = "core/child_list.html"
     permission_required = ("core.view_child",)
@@ -182,8 +182,8 @@ class ChildDelete(CoreUpdateView):
 class DiaperChangeList(
     PermissionRequiredMixin,
     PreviousEntryMixin,
-    BabyBuddyPaginatedView,
-    BabyBuddyFilterView,
+    NesturePaginatedView,
+    NestureFilterView,
 ):
     model = models.DiaperChange
     template_name = "core/diaperchange_list.html"
@@ -215,8 +215,8 @@ class DiaperChangeDelete(CoreDeleteView):
 class FeedingList(
     PermissionRequiredMixin,
     PreviousEntryMixin,
-    BabyBuddyPaginatedView,
-    BabyBuddyFilterView,
+    NesturePaginatedView,
+    NestureFilterView,
 ):
     model = models.Feeding
     template_name = "core/feeding_list.html"
@@ -256,7 +256,7 @@ class FeedingDelete(CoreDeleteView):
 
 
 class HeadCircumferenceList(
-    PermissionRequiredMixin, BabyBuddyPaginatedView, BabyBuddyFilterView
+    PermissionRequiredMixin, NesturePaginatedView, NestureFilterView
 ):
     model = models.HeadCircumference
     template_name = "core/head_circumference_list.html"
@@ -287,7 +287,7 @@ class HeadCircumferenceDelete(CoreDeleteView):
     success_url = reverse_lazy("core:head-circumference-list")
 
 
-class HeightList(PermissionRequiredMixin, BabyBuddyPaginatedView, BabyBuddyFilterView):
+class HeightList(PermissionRequiredMixin, NesturePaginatedView, NestureFilterView):
     model = models.Height
     template_name = "core/height_list.html"
     permission_required = ("core.view_height",)
@@ -314,9 +314,7 @@ class HeightDelete(CoreDeleteView):
     success_url = reverse_lazy("core:height-list")
 
 
-class MedicationList(
-    PermissionRequiredMixin, BabyBuddyPaginatedView, BabyBuddyFilterView
-):
+class MedicationList(PermissionRequiredMixin, NesturePaginatedView, NestureFilterView):
     model = models.Medication
     template_name = "core/medication_list.html"
     permission_required = ("core.view_medication",)
@@ -343,7 +341,7 @@ class MedicationDelete(CoreDeleteView):
     success_url = reverse_lazy("core:medication-list")
 
 
-class NoteList(PermissionRequiredMixin, BabyBuddyPaginatedView, BabyBuddyFilterView):
+class NoteList(PermissionRequiredMixin, NesturePaginatedView, NestureFilterView):
     model = models.Note
     template_name = "core/note_list.html"
     permission_required = ("core.view_note",)
@@ -373,8 +371,8 @@ class NoteDelete(CoreDeleteView):
 class PumpingList(
     PermissionRequiredMixin,
     PreviousEntryMixin,
-    BabyBuddyPaginatedView,
-    BabyBuddyFilterView,
+    NesturePaginatedView,
+    NestureFilterView,
 ):
     model = models.Pumping
     template_name = "core/pumping_list.html"
@@ -407,8 +405,8 @@ class PumpingDelete(CoreDeleteView):
 class SleepList(
     PermissionRequiredMixin,
     PreviousEntryMixin,
-    BabyBuddyPaginatedView,
-    BabyBuddyFilterView,
+    NesturePaginatedView,
+    NestureFilterView,
 ):
     model = models.Sleep
     template_name = "core/sleep_list.html"
@@ -436,9 +434,7 @@ class SleepDelete(CoreDeleteView):
     success_url = reverse_lazy("core:sleep-list")
 
 
-class TagAdminList(
-    PermissionRequiredMixin, BabyBuddyPaginatedView, BabyBuddyFilterView
-):
+class TagAdminList(PermissionRequiredMixin, NesturePaginatedView, NestureFilterView):
     model = models.Tag
     template_name = "core/tag_list.html"
     permission_required = ("core.view_tag",)
@@ -498,9 +494,7 @@ class TagAdminDelete(CoreDeleteView):
         return qs.annotate(Count("core_tagged_items"))
 
 
-class TemperatureList(
-    PermissionRequiredMixin, BabyBuddyPaginatedView, BabyBuddyFilterView
-):
+class TemperatureList(PermissionRequiredMixin, NesturePaginatedView, NestureFilterView):
     model = models.Temperature
     template_name = "core/temperature_list.html"
     permission_required = ("core.view_temperature",)
@@ -548,7 +542,7 @@ class Timeline(LoginRequiredMixin, TemplateView):
         return context
 
 
-class TimerList(PermissionRequiredMixin, BabyBuddyPaginatedView, BabyBuddyFilterView):
+class TimerList(PermissionRequiredMixin, NesturePaginatedView, NestureFilterView):
     model = models.Timer
     template_name = "core/timer_list.html"
     permission_required = ("core.view_timer",)
@@ -634,8 +628,8 @@ class TimerDelete(CoreDeleteView):
 class TummyTimeList(
     PermissionRequiredMixin,
     PreviousEntryMixin,
-    BabyBuddyPaginatedView,
-    BabyBuddyFilterView,
+    NesturePaginatedView,
+    NestureFilterView,
 ):
     model = models.TummyTime
     template_name = "core/tummytime_list.html"
@@ -663,7 +657,7 @@ class TummyTimeDelete(CoreDeleteView):
     success_url = reverse_lazy("core:tummytime-list")
 
 
-class WeightList(PermissionRequiredMixin, BabyBuddyPaginatedView, BabyBuddyFilterView):
+class WeightList(PermissionRequiredMixin, NesturePaginatedView, NestureFilterView):
     model = models.Weight
     template_name = "core/weight_list.html"
     permission_required = ("core.view_weight",)

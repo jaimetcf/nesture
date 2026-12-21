@@ -74,12 +74,12 @@
 
    ```shell
    # Linux and macOS
-   export DJANGO_SETTINGS_MODULE=babybuddy.settings.development
+   export DJANGO_SETTINGS_MODULE=nesture.settings.development
    ```
 
    ```powershell
    # Windows PowerShell
-   $env:DJANGO_SETTINGS_MODULE = "babybuddy.settings.development"
+   $env:DJANGO_SETTINGS_MODULE = "nesture.settings.development"
    ```
 
    These commands set the variable for the current terminal only. See
@@ -120,10 +120,13 @@ Complete the steps in [Installation](#installation) first.
    gulp test
    ```
 
+   The last line summarizes the results, for example
+   `581/581 tests pass, and 0/581 tests fail.`
+
 2. To run only some tests, name an app, module, class or method
 
    ```shell
-   pipenv run python manage.py test core.tests.tests_models --settings=babybuddy.settings.test
+   pipenv run python manage.py test core.tests.tests_models --settings=nesture.settings.test
    ```
 
 3. Check formatting and code style

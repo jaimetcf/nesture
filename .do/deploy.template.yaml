@@ -1,11 +1,11 @@
 spec:
-  name: babybuddy
+  name: nesture
   services:
     - name: app
       environment_slug: python
       git:
         branch: master
-        repo_clone_url: https://github.com/babybuddy/babybuddy.git
+        repo_clone_url: https://github.com/jaimetcf/nesture.git
       envs:
         - key: ALLOWED_HOSTS
           scope: RUN_TIME
@@ -24,7 +24,7 @@ spec:
         - key: DJANGO_SETTINGS_MODULE
           scope: RUN_AND_BUILD_TIME
           type: GENERAL
-          value: "babybuddy.settings.base"
+          value: "nesture.settings.base"
         - key: SECRET_KEY
           scope: RUN_TIME
           type: GENERAL

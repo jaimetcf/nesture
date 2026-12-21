@@ -97,16 +97,16 @@ class RecordingServerTestCase(TestCase):
         delivery.deliver_pending()
         headers = self.received[0]["headers"]
         body = self.received[0]["body"]
-        timestamp = headers["X-BabyBuddy-Timestamp"]
+        timestamp = headers["X-Nesture-Timestamp"]
 
         message = "{}.{}".format(timestamp, body).encode()
         expected = hmac.new(
             b"the secret of this endpoint", message, hashlib.sha256
         ).hexdigest()
 
-        self.assertEqual(headers["X-BabyBuddy-Signature"], "v1=" + expected)
-        self.assertEqual(headers["X-BabyBuddy-Event-Id"], str(self.event.event_id))
-        self.assertEqual(headers["X-BabyBuddy-Event-Type"], "feeding.created")
+        self.assertEqual(headers["X-Nesture-Signature"], "v1=" + expected)
+        self.assertEqual(headers["X-Nesture-Event-Id"], str(self.event.event_id))
+        self.assertEqual(headers["X-Nesture-Event-Type"], "feeding.created")
 
     def test_each_endpoint_signs_with_its_own_secret(self):
         # Two endpoints on one URL must not be interchangeable: a signature
@@ -123,28 +123,28 @@ class RecordingServerTestCase(TestCase):
         secrets_used = set()
         for request in self.received:
             headers = request["headers"]
-            timestamp = headers["X-BabyBuddy-Timestamp"]
+            timestamp = headers["X-Nesture-Timestamp"]
             message = "{}.{}".format(timestamp, request["body"]).encode()
             for secret in (
                 b"the secret of this endpoint",
                 b"a different secret entirely",
             ):
                 expected = hmac.new(secret, message, hashlib.sha256).hexdigest()
-                if headers["X-BabyBuddy-Signature"] == "v1=" + expected:
+                if headers["X-Nesture-Signature"] == "v1=" + expected:
                     secrets_used.add(secret)
         self.assertEqual(len(secrets_used), 2, "both endpoints used one secret")
 
     def test_a_tampered_body_is_not_accepted(self):
         delivery.deliver_pending()
         headers = self.received[0]["headers"]
-        timestamp = headers["X-BabyBuddy-Timestamp"]
+        timestamp = headers["X-Nesture-Timestamp"]
 
         message = "{}.{}".format(timestamp, "{}").encode()
         expected = hmac.new(
             b"the secret of this endpoint", message, hashlib.sha256
         ).hexdigest()
 
-        self.assertNotEqual(headers["X-BabyBuddy-Signature"], "v1=" + expected)
+        self.assertNotEqual(headers["X-Nesture-Signature"], "v1=" + expected)
 
     def test_the_timestamp_cannot_be_moved(self):
         # What covering the timestamp buys: nobody can take a captured body and

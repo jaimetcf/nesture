@@ -14,7 +14,7 @@ from django.utils import timezone
 from taggit.serializers import TagListSerializerField, TaggitSerializer
 
 from core import models
-from babybuddy import models as babybuddy_models
+from nesture import models as nesture_models
 from webhooks import models as webhooks_models
 
 
@@ -401,7 +401,7 @@ class ProfileSerializer(serializers.ModelSerializer):
         return self.instance.api_key().key
 
     class Meta:
-        model = babybuddy_models.Settings
+        model = nesture_models.Settings
         fields = (
             "user",
             "language",
@@ -476,7 +476,7 @@ class CaregiverSerializer(serializers.ModelSerializer):
                 password=password, **validated_data
             )
             user.groups.add(
-                Group.objects.get(name=settings.BABY_BUDDY["CAREGIVER_GROUP_NAME"])
+                Group.objects.get(name=settings.NESTURE["CAREGIVER_GROUP_NAME"])
             )
             user.settings.access_expires = expires
             user.settings.save()
