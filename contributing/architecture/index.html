@@ -1,0 +1,2078 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+      
+        <link rel="prev" href="../development-environment/">
+      
+      
+        <link rel="next" href="../translation/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.svg">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>Architecture - Nesture Documentation</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../css/extras.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#architecture" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="Nesture Documentation" class="md-header__button md-logo" aria-label="Nesture Documentation" data-md-component="logo">
+      
+  <img src="../../assets/images/logo.svg" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Nesture Documentation
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Architecture
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+    
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+          <a href="javascript:void(0)" class="md-search__icon md-icon" title="Share" aria-label="Share" data-clipboard data-clipboard-text="" data-md-component="search-share" tabindex="-1">
+            
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9a3 3 0 0 0-3 3 3 3 0 0 0 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.15c-.05.21-.08.43-.08.66 0 1.61 1.31 2.91 2.92 2.91s2.92-1.3 2.92-2.91A2.92 2.92 0 0 0 18 16.08"/></svg>
+          </a>
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/jaimetcf/nesture" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    jaimetcf/nesture
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="Nesture Documentation" class="md-nav__button md-logo" aria-label="Nesture Documentation" data-md-component="logo">
+      
+  <img src="../../assets/images/logo.svg" alt="logo">
+
+    </a>
+    Nesture Documentation
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/jaimetcf/nesture" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    jaimetcf/nesture
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Setup
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Setup
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../setup/deployment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Deployment
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../setup/ssl/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    HTTPS/SSL
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../setup/subdirectory/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Subdirectory
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../setup/proxy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Proxy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Configuration
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../configuration/intro/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Customization
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../configuration/application/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Application
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../configuration/database/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Database
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../configuration/email/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Email
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../configuration/homeassistant/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home Assistant
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../configuration/security/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Security
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../configuration/storage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Storage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../configuration/webhooks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Webhooks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    User Guide
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    User Guide
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/getting-started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting Started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/managing-users/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Managing Users
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/adding-entries/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Adding Entries
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/using-timers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Using Timers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Contributing
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development-environment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Development environment
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#diagram" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Diagram
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#main-information-flows" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Main information flows
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#components" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Components
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Components">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#users-browser" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        User's browser
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#api-clients" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        API clients
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#reverse-proxy-or-ingress-optional" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reverse proxy or ingress (optional)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#static-file-serving" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Static file serving
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#request-pipeline-middleware" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Request pipeline (middleware)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#web-ui" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Web UI
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rest-api" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REST API
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#admin-and-importexport" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Admin and import/export
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#domain-models" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Domain models
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#households-and-tenant-isolation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Households and tenant isolation
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#webhook-event-recorder" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Webhook event recorder
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#webhook-delivery-worker" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Webhook delivery worker
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#database" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Database
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#media-storage" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Media storage
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#smtp-server-optional" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SMTP server (optional)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#webhook-receivers-optional" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Webhook receivers (optional)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../translation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Translation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../pull-requests/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pull requests
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../gulp-command-reference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Gulp command reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../import-export/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Import/Export
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../login-qr-code/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Login QR code
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../mcp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MCP Server
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#diagram" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Diagram
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#main-information-flows" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Main information flows
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#components" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Components
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Components">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#users-browser" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        User's browser
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#api-clients" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        API clients
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#reverse-proxy-or-ingress-optional" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reverse proxy or ingress (optional)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#static-file-serving" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Static file serving
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#request-pipeline-middleware" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Request pipeline (middleware)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#web-ui" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Web UI
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rest-api" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REST API
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#admin-and-importexport" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Admin and import/export
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#domain-models" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Domain models
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#households-and-tenant-isolation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Households and tenant isolation
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#webhook-event-recorder" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Webhook event recorder
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#webhook-delivery-worker" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Webhook delivery worker
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#database" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Database
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#media-storage" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Media storage
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#smtp-server-optional" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SMTP server (optional)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#webhook-receivers-optional" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Webhook receivers (optional)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="architecture">Architecture</h1>
+<p>This is a high level view of Nesture: its main components, what each one does,
+and how information moves between them.</p>
+<p>Nesture is a single <a href="https://www.djangoproject.com/">Django</a> application. It
+renders its web pages on the server, exposes a REST API, and stores everything in
+one relational database. The only optional second process is the webhook delivery
+worker.</p>
+<h2 id="diagram">Diagram</h2>
+<p>Solid arrows are the main flows. Dotted arrows are optional and depend on
+configuration.</p>
+<pre class="mermaid"><code>flowchart TB
+    subgraph clients["Clients"]
+        browser["User's browser&lt;br/&gt;HTML pages and JavaScript"]
+        apps["API clients&lt;br/&gt;mobile apps, MCP server,&lt;br/&gt;Home Assistant, keypads"]
+    end
+
+    proxy["Reverse proxy or ingress&lt;br/&gt;(optional)"]
+
+    subgraph django["Nesture (Django application)"]
+        static["Static file serving&lt;br/&gt;WhiteNoise"]
+        middleware["Request pipeline&lt;br/&gt;sessions, CSRF, login, lockout,&lt;br/&gt;language, time zone, access expiry"]
+        web["Web UI&lt;br/&gt;core, dashboard, reports,&lt;br/&gt;accounts"]
+        api["REST API&lt;br/&gt;/api/"]
+        admin["Admin and import/export&lt;br/&gt;/admin/"]
+        domain["Domain models&lt;br/&gt;validation, permissions, signals"]
+        queue["Webhook event recorder"]
+    end
+
+    worker["Webhook delivery worker&lt;br/&gt;manage.py deliver_webhooks"]
+    db[("Database&lt;br/&gt;PostgreSQL")]
+    media[("Media storage&lt;br/&gt;local disk or S3")]
+    smtp["SMTP server"]
+    receiver["Webhook receivers"]
+
+    browser -- "page requests, form posts,&lt;br/&gt;session and CSRF cookies" --&gt; proxy
+    apps -- "JSON requests with API token" --&gt; proxy
+    proxy --&gt; middleware
+    proxy -- "requests for CSS, JS, fonts, icons" --&gt; static
+    static -- "static assets" --&gt; browser
+
+    middleware --&gt; web
+    middleware --&gt; api
+    middleware --&gt; admin
+
+    web -- "HTML, chart data, QR code" --&gt; browser
+    api -- "JSON" --&gt; apps
+    api -- "timer status JSON" --&gt; browser
+    admin -- "HTML, exported files" --&gt; browser
+
+    web &lt;--&gt; domain
+    api &lt;--&gt; domain
+    admin &lt;--&gt; domain
+    domain &lt;-- "records, users, settings,&lt;br/&gt;sessions, cache" --&gt; db
+    domain -- "record saved or deleted" --&gt; queue
+    queue -- "pending events" --&gt; db
+
+    web -- "uploaded photos" --&gt; media
+    api -- "uploaded photos" --&gt; media
+    media -. "photos and thumbnails&lt;br/&gt;(via web server or S3)" .-&gt; browser
+
+    db -- "due events" --&gt; worker
+    worker -. "signed POST: event type and record ID" .-&gt; receiver
+    receiver -. "reads record details&lt;br/&gt;with its own token" .-&gt; proxy
+    web -. "password reset email" .-&gt; smtp</code></pre>
+<p>If there is no reverse proxy, clients connect to the application server
+(Gunicorn or uWSGI) directly.</p>
+<h2 id="main-information-flows">Main information flows</h2>
+<ol>
+<li><strong>Using the web pages.</strong> The browser requests a page or posts a form. The
+   request passes through the middleware, a view reads or writes the database
+   through the models, and the server returns HTML.</li>
+<li><strong>Logging through the API.</strong> A client sends JSON with an API token. A
+   serializer validates it, the model is saved, and JSON comes back.</li>
+<li><strong>Timers.</strong> A running timer is a row in the database. The browser counts the
+   seconds itself and asks <code>GET /api/timers/&lt;id&gt;/</code> every 30 seconds, using its
+   session cookie, to pick up changes made elsewhere. When a timer is turned into
+   an entry (a feeding, for example), the entry is saved and the timer is deleted
+   in one transaction.</li>
+<li><strong>Dashboard.</strong> Cards are rendered on the server. If the user has set a refresh
+   rate, the browser reloads the whole page on that interval.</li>
+<li><strong>Reports.</strong> The server builds each chart with Plotly and embeds it in the
+   page. The browser draws it with Plotly.js.</li>
+<li>
+<p><strong>Webhooks:</strong> They let other applications react to changes, such as a
+   logged feeding, without repeatedly asking the API. The feature is optional. It
+   has three parts:</p>
+</li>
+<li>
+<p>The <strong>event recorder</strong> only writes to the database, so saving a record does
+     not wait on an external system. Saving or deleting a watched record queues one event per active
+     endpoint.</p>
+</li>
+<li>The <strong>delivery worker</strong> sends events separately from the web application, so
+     a slow or offline receiver can be retried without affecting it.</li>
+<li>The <strong>receivers</strong> are your own applications, which decide what to do with
+     each event.</li>
+</ol>
+<p>Requests are signed, so a receiver that checks the signature can reject forged
+   ones. They carry no record contents, so a receiver must read details through
+   the API, where normal permissions apply.</p>
+<h2 id="components">Components</h2>
+<h3 id="users-browser">User's browser</h3>
+<ul>
+<li><strong>Does:</strong> Displays the server-rendered, Bootstrap-based pages. JavaScript runs
+  the timer display, dashboard refresh, pull to refresh, tag editor, form submit
+  spinner and charts. It remembers whether advanced form fields are open in
+  <code>localStorage</code>.</li>
+<li><strong>Inputs:</strong> HTML, static assets, photos, timer JSON.</li>
+<li><strong>Outputs:</strong> Page requests, form posts with a CSRF token, session cookie,
+  uploaded photos.</li>
+<li><strong>Code:</strong> <code>*/templates/</code>, <code>*/static_src/</code></li>
+</ul>
+<h3 id="api-clients">API clients</h3>
+<ul>
+<li><strong>Does:</strong> Programs that log or read data without the web pages, such as mobile
+  apps, the <a href="../../mcp/">MCP server</a>, Home Assistant integrations and hardware
+  keypads. They live outside this repository. A device can be paired by scanning
+  the <a href="../../login-qr-code/">login QR code</a>.</li>
+<li><strong>Inputs:</strong> JSON responses; the instance URL and API token.</li>
+<li><strong>Outputs:</strong> Authenticated JSON requests.</li>
+</ul>
+<h3 id="reverse-proxy-or-ingress-optional">Reverse proxy or ingress (optional)</h3>
+<ul>
+<li><strong>Does:</strong> Terminates HTTPS, forwards requests, and can serve uploaded media.
+  It can also authenticate users and pass their name in a header
+  (<code>REVERSE_PROXY_AUTH</code>), or act as Home Assistant ingress.</li>
+<li><strong>Why a Reverse proxy:</strong></li>
+<li><strong>HTTPS:</strong> It holds the certificate and encrypts passwords, session cookies
+    and API tokens in transit.</li>
+<li><strong>Uploaded media:</strong> With <code>DEBUG</code> off, Django does not serve local media, so
+    a web server such as this one must. CSS and JavaScript do not depend on it.</li>
+<li><strong>External login:</strong> An authentication proxy can sign users in. With
+    <code>REVERSE_PROXY_AUTH</code>, clients must not be able to reach the application
+    server directly, or they could forge the user header.</li>
+<li><strong>Home Assistant:</strong> Ingress opens Nesture inside its interface.</li>
+<li><strong>Operations:</strong> Depending on its configuration, it can share one address
+    between applications, buffer slow clients and limit request size or rate.</li>
+</ul>
+<p>It is not needed for local development or a quick trial on your own machine.</p>
+<ul>
+<li><strong>Inputs:</strong> Requests from clients.</li>
+<li><strong>Outputs:</strong> Forwarded requests with proxy headers; responses to clients.</li>
+<li><strong>Code:</strong> Not part of the application. See <a href="../../setup/proxy/">Proxy configuration</a>
+  and <code>etc/nginx.conf</code> for an example.</li>
+</ul>
+<h3 id="static-file-serving">Static file serving</h3>
+<ul>
+<li><strong>Does:</strong> WhiteNoise serves compiled CSS, JavaScript, fonts and icons. Gulp
+  builds them from <code>static_src/</code> before deployment, and Django's <code>collectstatic</code>
+  gathers them into <code>static/</code>.</li>
+<li><strong>Inputs:</strong> Requests under <code>static/</code> and for root icon files.</li>
+<li><strong>Outputs:</strong> Compressed, cacheable files.</li>
+<li><strong>Code:</strong> <code>gulpfile.js</code>, <code>gulpfile.config.js</code>, <code>static/</code></li>
+</ul>
+<h3 id="request-pipeline-middleware">Request pipeline (middleware)</h3>
+<ul>
+<li><strong>Does:</strong> Runs on requests to the application. It handles sessions, login,
+  CSRF, CORS, lockout after repeated failed logins (django-axes), each user's
+  language and time zone, access expiry, the active household, and Home
+  Assistant paths.</li>
+<li><strong>Inputs:</strong> HTTP requests, cookies and headers.</li>
+<li><strong>Outputs:</strong> A request with a user, language and time zone attached, or a
+  rejection.</li>
+<li><strong>Code:</strong> <code>nesture/middleware.py</code>, <code>nesture/settings/base.py</code></li>
+</ul>
+<h3 id="web-ui">Web UI</h3>
+<ul>
+<li><strong>Does:</strong> Serves the pages, split across four Django apps:</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>App</th>
+<th>Responsibility</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>core</code></td>
+<td>Lists and forms for children, entries, measurements, tags, timers; timeline</td>
+</tr>
+<tr>
+<td><code>dashboard</code></td>
+<td>Per-child summary cards</td>
+</tr>
+<tr>
+<td><code>reports</code></td>
+<td>Charts of trends and patterns, including growth percentiles</td>
+</tr>
+<tr>
+<td><code>nesture</code></td>
+<td>Login, password reset, users, households, per-user settings, QR code</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Inputs:</strong> Authenticated requests and form data.</li>
+<li><strong>Outputs:</strong> HTML pages, redirects, saved records.</li>
+</ul>
+<h3 id="rest-api">REST API</h3>
+<ul>
+<li><strong>Does:</strong> Django REST framework endpoints under <code>/api/</code> for children, entries,
+  measurements, timers, tags, caregivers, webhook endpoints, app data, the
+  current profile and the OpenAPI schema. It supports filtering, ordering and
+  pagination, and checks Django model permissions.</li>
+<li><strong>Inputs:</strong> JSON or form data, with a token or a logged in session.</li>
+<li><strong>Outputs:</strong> JSON and HTTP status codes.</li>
+<li><strong>Code:</strong> <code>api/</code>. See the <a href="../../api/">API documentation</a>.</li>
+</ul>
+<h3 id="admin-and-importexport">Admin and import/export</h3>
+<ul>
+<li><strong>Does:</strong> Django's admin area, with django-import-export for bulk import and
+  export of records.</li>
+<li><strong>Inputs:</strong> Staff actions and imported files.</li>
+<li><strong>Outputs:</strong> Changed records and exported files.</li>
+<li><strong>Code:</strong> <code>core/admin.py</code>, <code>webhooks/admin.py</code>. See
+  <a href="../../import-export/">Import and export</a>.</li>
+</ul>
+<h3 id="domain-models">Domain models</h3>
+<ul>
+<li><strong>Does:</strong> The shared core used by the web UI, API and admin. It defines
+  <code>Child</code>, the activity and measurement records, <code>Timer</code>, <code>Tag</code> and <code>AppData</code>,
+  and holds the rules, such as no future times and no overlapping sleep or
+  feeding periods. It calculates durations and the nap flag on save.</li>
+<li><strong>Inputs:</strong> Data from forms, serializers and imports.</li>
+<li><strong>Outputs:</strong> Validation errors, database rows, save and delete signals.</li>
+<li><strong>Code:</strong> <code>core/models.py</code>, <code>nesture/models.py</code></li>
+</ul>
+<h3 id="households-and-tenant-isolation">Households and tenant isolation</h3>
+<ul>
+<li><strong>Does:</strong> Keeps one family's data from ever reaching another. A <code>Household</code>
+  is the tenant. A user reaches it through a <code>Membership</code> that carries a role
+  (owner, caregiver or read-only), and can belong to several households. Every
+  child, tag, timer and webhook endpoint has a household, and every entry has
+  one through its child. The household also holds the settings that used to be
+  site-wide (nap hours, how time between feedings is measured).</li>
+<li><strong>How it is enforced:</strong> Tenant models have a manager with
+  <code>for_household()</code>, and <code>for_household(None)</code> returns nothing. The filter is
+  applied in a few shared places and not view by view:</li>
+<li><code>nesture.mixins.PermissionRequiredMixin</code> limits the queryset of every page
+    of tenant data, including the reports and child dashboards, and checks the
+    role, so a read-only member cannot write;</li>
+<li><code>api.permissions.NestureDjangoModelPermissions</code> picks the household of an
+    API request, and <code>api.views.HouseholdViewSetMixin</code> limits the queryset;</li>
+<li><code>nesture.tenancy.scope_form_fields()</code> limits every choice field of a form
+    or filter, and the API's <code>HouseholdPrimaryKeyRelatedField</code> does the same
+    for ids in a request, so an id from another household is "not a valid
+    choice" and never attaches data across households;</li>
+<li>tags are looked up and created inside the household of the entry, and
+    webhook events go only to the endpoints of the household that changed;</li>
+<li>uploaded files are served by <code>nesture.views.ProtectedMedia</code>, which checks
+    the household.</li>
+<li><strong>Active household:</strong> <code>nesture.middleware.ActiveHousehold</code> takes it from the
+  session, set by the household switcher, and otherwise uses the user's first
+  household. API clients send <code>X-Household: &lt;id&gt;</code>. A household the user does
+  not belong to is refused, never replaced by a default. A user with no
+  household gets <code>403</code> on every page and endpoint of tenant data.</li>
+<li><strong>Not filtered on purpose:</strong> the default <code>objects</code> manager stays unrestricted,
+  because migrations, management commands and the Django admin area need the
+  whole table. The admin area, <code>/users/</code> and the user management pages are for
+  platform staff (<code>is_staff</code>) only; household members never get that flag.</li>
+<li><strong>Tests:</strong> <code>nesture/tests/tests_tenant_isolation.py</code> builds two households
+  and tries every page and endpoint across them. <code>test_every_route_is_covered</code>
+  fails when a route is added that is neither tested there nor listed as
+  exempt, with a reason.</li>
+<li><strong>Code:</strong> <code>nesture/tenancy.py</code>, <code>nesture/mixins.py</code>, <code>nesture/middleware.py</code>,
+  <code>api/permissions.py</code></li>
+</ul>
+<h3 id="webhook-event-recorder">Webhook event recorder</h3>
+<ul>
+<li><strong>Does:</strong> Listens for save and delete signals and queues an event for each
+  active endpoint. A failure here does not stop the record from being saved.
+  <code>QuerySet.update()</code> sends no signal, so it queues nothing.</li>
+<li><strong>Inputs:</strong> Model signals.</li>
+<li><strong>Outputs:</strong> Rows in the event queue table.</li>
+<li><strong>Code:</strong> <code>webhooks/signals.py</code>, <code>webhooks/models.py</code></li>
+</ul>
+<h3 id="webhook-delivery-worker">Webhook delivery worker</h3>
+<ul>
+<li><strong>Does:</strong> Sends queued events, signed with HMAC-SHA256. It makes up to five
+  attempts with a growing delay. It does not run on its own: schedule it, or
+  keep it running with <code>--every</code>. See <a href="../../configuration/webhooks/">Webhooks</a>.</li>
+<li><strong>Inputs:</strong> Due events and endpoint URLs and secrets from the database.</li>
+<li><strong>Outputs:</strong> HTTP POST requests naming the event type and record ID, with no
+  record contents; delivery status in the database.</li>
+<li><strong>Code:</strong> <code>webhooks/delivery.py</code>,
+  <code>webhooks/management/commands/deliver_webhooks.py</code></li>
+</ul>
+<h3 id="database">Database</h3>
+<ul>
+<li><strong>Does:</strong> Stores records, users, permissions, API tokens, user and site
+  settings, sessions, the cache, the webhook queue and growth percentile tables.
+  It is PostgreSQL: in Docker for development, on Neon in production.</li>
+<li><strong>Inputs:</strong> Queries from the application and the worker.</li>
+<li><strong>Outputs:</strong> Stored data.</li>
+<li><strong>Configuration:</strong> <a href="../../configuration/database/">Database</a></li>
+</ul>
+<h3 id="media-storage">Media storage</h3>
+<ul>
+<li><strong>Does:</strong> Holds uploaded child photos and note images, on local disk or in
+  S3-compatible storage. Thumbnails are generated with django-imagekit. Django
+  serves local media itself only when <code>DEBUG</code> is on; otherwise the web server or
+  storage service must serve it.</li>
+<li><strong>Inputs:</strong> Uploaded images.</li>
+<li><strong>Outputs:</strong> Image files and thumbnails.</li>
+<li><strong>Configuration:</strong> <a href="../../configuration/storage/">Storage</a></li>
+</ul>
+<h3 id="smtp-server-optional">SMTP server (optional)</h3>
+<ul>
+<li><strong>Does:</strong> Delivers password reset email. Without <code>EMAIL_HOST</code>, messages are
+  printed to the console.</li>
+<li><strong>Inputs:</strong> Email from the application.</li>
+<li><strong>Outputs:</strong> Email to the user.</li>
+<li><strong>Configuration:</strong> <a href="../../configuration/email/">Email</a></li>
+</ul>
+<h3 id="webhook-receivers-optional">Webhook receivers (optional)</h3>
+<ul>
+<li><strong>Does:</strong> External applications that react to changes.</li>
+<li><strong>Inputs:</strong> Signed event notifications.</li>
+<li><strong>Outputs:</strong> An HTTP success status, and any API requests for details.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.expand", "navigation.instant", "navigation.tracking", "search.share", "search.suggest"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+    
+  </body>
+</html>

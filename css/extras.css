@@ -1,0 +1,14 @@
+:root {
+  --md-primary-fg-color:        #37abe9;
+  --md-accent-fg-color:         #ff8f00;
+}
+
+.md-header__title {
+  margin-left: 0 !important;
+}
+
+/* Widen pages that contain a Mermaid diagram so it fits without scrolling. */
+body:has(.mermaid) .md-grid {
+  max-width: 90rem;
+}
+
