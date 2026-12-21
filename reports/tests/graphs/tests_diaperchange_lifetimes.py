@@ -6,6 +6,7 @@ from django.utils import timezone
 
 from core import models
 from reports.graphs import diaperchange_lifetimes
+from nesture.tests.utils import default_household
 
 
 class DiaperChangeLifetimesTestCase(TestCase):
@@ -18,7 +19,7 @@ class DiaperChangeLifetimesTestCase(TestCase):
         timezone.activate(self.original_tz)
 
     def test_diaperchange_lifetimes(self):
-        c = models.Child(birth_date=dt.datetime.now())
+        c = models.Child(household=default_household(), birth_date=dt.datetime.now())
         c.save()
 
         models.DiaperChange.objects.create(

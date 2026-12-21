@@ -6,6 +6,7 @@ from django.test import TestCase
 
 from core import models
 from reports.graphs.weight_change import weight_change
+from nesture.tests.utils import default_household, join
 
 CORRECTED_AGE_NOTE = "Percentiles plotted by corrected age"
 
@@ -21,6 +22,7 @@ class WeightChangeCorrectedAgeTestCase(TestCase):
 
     def _child_with_weights(self, birth_date, due_date, weigh_dates):
         child = models.Child.objects.create(
+            household=default_household(),
             first_name="Pre",
             last_name="Term",
             birth_date=birth_date,

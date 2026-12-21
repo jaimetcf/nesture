@@ -6,11 +6,13 @@ from django.test import TestCase
 from core import models
 from reports.graphs.weight_change import weight_change
 from reports.graphs.height_change import height_change
+from nesture.tests.utils import default_household, join
 
 
 class WeightHeightPercentilesTestCase(TestCase):
     def test_percentile_graphs(self):
         c = models.Child.objects.create(
+            household=default_household(),
             first_name="Test",
             last_name="Child",
             birth_date=dt.date(2025, 1, 1),

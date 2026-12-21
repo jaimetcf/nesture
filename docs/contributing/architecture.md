@@ -164,7 +164,8 @@ If there is no reverse proxy, clients connect to the application server
 
 - **Does:** Runs on requests to the application. It handles sessions, login,
   CSRF, CORS, lockout after repeated failed logins (django-axes), each user's
-  language and time zone, access expiry, and Home Assistant paths.
+  language and time zone, access expiry, the active household, and Home
+  Assistant paths.
 - **Inputs:** HTTP requests, cookies and headers.
 - **Outputs:** A request with a user, language and time zone attached, or a
   rejection.
@@ -179,7 +180,7 @@ If there is no reverse proxy, clients connect to the application server
   | `core`      | Lists and forms for children, entries, measurements, tags, timers; timeline |
   | `dashboard` | Per-child summary cards                                                     |
   | `reports`   | Charts of trends and patterns, including growth percentiles                 |
-  | `nesture`   | Login, password reset, users, per-user settings, site settings, QR code     |
+  | `nesture`   | Login, password reset, users, households, per-user settings, QR code        |
 
 - **Inputs:** Authenticated requests and form data.
 - **Outputs:** HTML pages, redirects, saved records.
@@ -212,6 +213,46 @@ If there is no reverse proxy, clients connect to the application server
 - **Inputs:** Data from forms, serializers and imports.
 - **Outputs:** Validation errors, database rows, save and delete signals.
 - **Code:** `core/models.py`, `nesture/models.py`
+
+### Households and tenant isolation
+
+- **Does:** Keeps one family's data from ever reaching another. A `Household`
+  is the tenant. A user reaches it through a `Membership` that carries a role
+  (owner, caregiver or read-only), and can belong to several households. Every
+  child, tag, timer and webhook endpoint has a household, and every entry has
+  one through its child. The household also holds the settings that used to be
+  site-wide (nap hours, how time between feedings is measured).
+- **How it is enforced:** Tenant models have a manager with
+  `for_household()`, and `for_household(None)` returns nothing. The filter is
+  applied in a few shared places and not view by view:
+  - `nesture.mixins.PermissionRequiredMixin` limits the queryset of every page
+    of tenant data, including the reports and child dashboards, and checks the
+    role, so a read-only member cannot write;
+  - `api.permissions.NestureDjangoModelPermissions` picks the household of an
+    API request, and `api.views.HouseholdViewSetMixin` limits the queryset;
+  - `nesture.tenancy.scope_form_fields()` limits every choice field of a form
+    or filter, and the API's `HouseholdPrimaryKeyRelatedField` does the same
+    for ids in a request, so an id from another household is "not a valid
+    choice" and never attaches data across households;
+  - tags are looked up and created inside the household of the entry, and
+    webhook events go only to the endpoints of the household that changed;
+  - uploaded files are served by `nesture.views.ProtectedMedia`, which checks
+    the household.
+- **Active household:** `nesture.middleware.ActiveHousehold` takes it from the
+  session, set by the household switcher, and otherwise uses the user's first
+  household. API clients send `X-Household: <id>`. A household the user does
+  not belong to is refused, never replaced by a default. A user with no
+  household gets `403` on every page and endpoint of tenant data.
+- **Not filtered on purpose:** the default `objects` manager stays unrestricted,
+  because migrations, management commands and the Django admin area need the
+  whole table. The admin area, `/users/` and the user management pages are for
+  platform staff (`is_staff`) only; household members never get that flag.
+- **Tests:** `nesture/tests/tests_tenant_isolation.py` builds two households
+  and tries every page and endpoint across them. `test_every_route_is_covered`
+  fails when a route is added that is neither tested there nor listed as
+  exempt, with a reason.
+- **Code:** `nesture/tenancy.py`, `nesture/mixins.py`, `nesture/middleware.py`,
+  `api/permissions.py`
 
 ### Webhook event recorder
 

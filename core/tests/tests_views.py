@@ -15,6 +15,7 @@ from django.utils import timezone
 from faker import Faker
 
 from core import models
+from nesture.tests.utils import default_household, join
 
 
 class ViewsTestCase(TestCase):
@@ -35,6 +36,7 @@ class ViewsTestCase(TestCase):
         cls.user = get_user_model().objects.create_user(
             is_superuser=True, **cls.credentials
         )
+        join(cls.user)
 
         cls.c.login(**cls.credentials)
 
@@ -252,7 +254,10 @@ class ViewsTestCase(TestCase):
     def test_timer_add_quick_assigns_posted_child(self):
         child = models.Child.objects.first()
         models.Child.objects.create(
-            first_name="Second", last_name="Child", birth_date="2000-01-01"
+            household=default_household(),
+            first_name="Second",
+            last_name="Child",
+            birth_date="2000-01-01",
         )
         response = self.c.post("/timers/add/quick/", {"child": child.pk}, follow=True)
         self.assertEqual(response.status_code, 200)
@@ -261,7 +266,10 @@ class ViewsTestCase(TestCase):
 
     def test_quick_timer_buttons_post_child_as_hidden_input(self):
         models.Child.objects.create(
-            first_name="Second", last_name="Child", birth_date="2000-01-01"
+            household=default_household(),
+            first_name="Second",
+            last_name="Child",
+            birth_date="2000-01-01",
         )
         page = self.c.get("/timers/")
         self.assertEqual(page.status_code, 200)
@@ -270,7 +278,10 @@ class ViewsTestCase(TestCase):
 
     def test_compact_quick_timer_buttons_post_child_as_hidden_input(self):
         models.Child.objects.create(
-            first_name="Second", last_name="Child", birth_date="2000-01-01"
+            household=default_household(),
+            first_name="Second",
+            last_name="Child",
+            birth_date="2000-01-01",
         )
         child = models.Child.objects.first()
         page = self.c.get("/children/{}/".format(child.slug))
@@ -285,7 +296,10 @@ class ViewsTestCase(TestCase):
         self.assertRedirects(response, "/children/{}/".format(child.slug))
 
         models.Child.objects.create(
-            first_name="Second", last_name="Child", birth_date="2000-01-01"
+            household=default_household(),
+            first_name="Second",
+            last_name="Child",
+            birth_date="2000-01-01",
         )
         response = self.c.get("/timeline/")
         self.assertEqual(response.status_code, 200)
@@ -320,14 +334,15 @@ class PreviousEntryTestCase(TestCase):
         user = get_user_model().objects.create_user(
             username="parent", is_superuser=True
         )
+        join(user)
         user.settings.pagination_count = 10
         user.settings.save()
         self.client.force_login(user)
         self.alice = models.Child.objects.create(
-            first_name="Alice", birth_date="2024-01-01"
+            household=default_household(), first_name="Alice", birth_date="2024-01-01"
         )
         self.bob = models.Child.objects.create(
-            first_name="Bob", birth_date="2024-01-01"
+            household=default_household(), first_name="Bob", birth_date="2024-01-01"
         )
         self.day = timezone.make_aware(datetime(2025, 1, 1))
 
@@ -398,7 +413,9 @@ class PreviousEntryTestCase(TestCase):
     def test_previous_respects_feeding_end_setting(self):
         for child, hour in [(self.alice, 8), (self.bob, 9), (self.alice, 10)]:
             self._feeding(child, hour)
-        models.Feeding.settings.feeding_diff_end = True
+        household = default_household()
+        household.feeding_diff_end = True
+        household.save()
         self.assertEqual(
             self._previous_column("/feedings/"), ["1 hour, 40 minutes ago", "", ""]
         )
@@ -406,7 +423,9 @@ class PreviousEntryTestCase(TestCase):
     def test_previous_can_end_when_the_next_feeding_starts(self):
         self._feeding(self.alice, 8)
         self._feeding(self.alice, 8, minute=20)
-        models.Feeding.settings.feeding_diff_end = True
+        household = default_household()
+        household.feeding_diff_end = True
+        household.save()
         self.assertEqual(self._previous_column("/feedings/"), ["0 minutes ago", ""])
 
     def test_previous_adds_no_queries_per_row(self):
@@ -422,7 +441,7 @@ class PreviousEntryTestCase(TestCase):
             return Counter(
                 table
                 for query in context.captured_queries
-                for table in ("core_feeding", "dbsettings_setting")
+                for table in ("core_feeding", "nesture_household")
                 if f'"{table}"' in query["sql"]
             )
 
@@ -474,6 +493,7 @@ class TimelinePermissionsTestCase(TestCase):
         user = get_user_model().objects.create_user(
             username=username, password="password", is_active=True
         )
+        join(user)
         if read_only:
             # The `read_only` group holds `view` on every core model. The
             # permissions are granted to the user directly, rather than by

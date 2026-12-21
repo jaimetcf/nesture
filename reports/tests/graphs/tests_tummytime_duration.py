@@ -6,6 +6,7 @@ from django.utils import timezone
 
 from core import models
 from reports.graphs import tummytime_duration
+from nesture.tests.utils import default_household
 
 
 class TummyTimeDurationTestCase(TestCase):
@@ -18,7 +19,7 @@ class TummyTimeDurationTestCase(TestCase):
         timezone.activate(self.original_tz)
 
     def test_tummytime_duration(self):
-        c = models.Child(birth_date=dt.datetime.now())
+        c = models.Child(household=default_household(), birth_date=dt.datetime.now())
         c.save()
 
         models.TummyTime.objects.create(

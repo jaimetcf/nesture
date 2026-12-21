@@ -19,15 +19,20 @@ from core.utils import duration_string
 from django.db.models import Q, F
 
 
-def get_objects(date, child=None, user=None):
+def get_objects(date, child=None, user=None, household=None):
     """
     Create a time-sorted dictionary of all events for a child.
     :param date: a DateTime instance for the day to be summarized.
     :param child: Child instance to filter results for (no filter if `None`).
     :param user: User the timeline is rendered for. Event types the user has no
         `view` permission for are left out. All types are included if `None`.
+    :param household: Household the events are limited to. Taken from the child
+        when one is given. With neither, nothing is returned: events are never
+        gathered across households.
     :returns: a list of the day's events.
     """
+    if household is None and child is not None:
+        household = child.household
     min_date = date
     max_date = date.replace(hour=23, minute=59, second=59)
     events = []
@@ -36,19 +41,19 @@ def get_objects(date, child=None, user=None):
         return user is None or user.has_perm(f"core.view_{model_name}")
 
     if permitted("diaperchange"):
-        _add_diaper_changes(min_date, max_date, events, child)
+        _add_diaper_changes(min_date, max_date, events, child, household)
     if permitted("feeding"):
-        _add_feedings(min_date, max_date, events, child)
+        _add_feedings(min_date, max_date, events, child, household)
     if permitted("medication"):
-        _add_medication(min_date, max_date, events, child)
+        _add_medication(min_date, max_date, events, child, household)
     if permitted("sleep"):
-        _add_sleeps(min_date, max_date, events, child)
+        _add_sleeps(min_date, max_date, events, child, household)
     if permitted("tummytime"):
-        _add_tummy_times(min_date, max_date, events, child)
+        _add_tummy_times(min_date, max_date, events, child, household)
     if permitted("note"):
-        _add_notes(min_date, max_date, events, child)
+        _add_notes(min_date, max_date, events, child, household)
     if permitted("temperature"):
-        _add_temperature_measurements(min_date, max_date, events, child)
+        _add_temperature_measurements(min_date, max_date, events, child, household)
 
     # At equal timestamps, an activity ending there sorts before an
     # instantaneous event there, which sorts before an activity starting
@@ -65,10 +70,14 @@ def get_objects(date, child=None, user=None):
     return events
 
 
-def _add_tummy_times(min_date, max_date, events, child=None):
-    instances = TummyTime.objects.filter(
-        Q(start__range=(min_date, max_date)) | Q(end__range=(min_date, max_date))
-    ).order_by("-start")
+def _add_tummy_times(min_date, max_date, events, child=None, household=None):
+    instances = (
+        TummyTime.objects.for_household(household)
+        .filter(
+            Q(start__range=(min_date, max_date)) | Q(end__range=(min_date, max_date))
+        )
+        .order_by("-start")
+    )
     if child:
         instances = instances.filter(child=child)
     for instance in instances:
@@ -109,10 +118,14 @@ def _add_tummy_times(min_date, max_date, events, child=None):
             events.append(end)
 
 
-def _add_sleeps(min_date, max_date, events, child=None):
-    instances = Sleep.objects.filter(
-        Q(start__range=(min_date, max_date)) | Q(end__range=(min_date, max_date))
-    ).order_by("-start")
+def _add_sleeps(min_date, max_date, events, child=None, household=None):
+    instances = (
+        Sleep.objects.for_household(household)
+        .filter(
+            Q(start__range=(min_date, max_date)) | Q(end__range=(min_date, max_date))
+        )
+        .order_by("-start")
+    )
     if child:
         instances = instances.filter(child=child)
     for instance in instances:
@@ -149,14 +162,18 @@ def _add_sleeps(min_date, max_date, events, child=None):
             events.append(end)
 
 
-def _add_feedings(min_date, max_date, events, child=None):
+def _add_feedings(min_date, max_date, events, child=None, household=None):
     # Ensure first feeding has a previous.
     yesterday = min_date - timedelta(days=1)
     prev_start = None
 
-    instances = Feeding.objects.filter(
-        Q(start__range=(yesterday, max_date)) | Q(end__range=(min_date, max_date))
-    ).order_by("start")
+    instances = (
+        Feeding.objects.for_household(household)
+        .filter(
+            Q(start__range=(yesterday, max_date)) | Q(end__range=(min_date, max_date))
+        )
+        .order_by("start")
+    )
     if child:
         instances = instances.filter(child=child)
     for instance in instances:
@@ -212,9 +229,11 @@ def _add_feedings(min_date, max_date, events, child=None):
                 events.append(feed_event)
 
 
-def _add_diaper_changes(min_date, max_date, events, child):
-    instances = DiaperChange.objects.filter(time__range=(min_date, max_date)).order_by(
-        "-time"
+def _add_diaper_changes(min_date, max_date, events, child, household):
+    instances = (
+        DiaperChange.objects.for_household(household)
+        .filter(time__range=(min_date, max_date))
+        .order_by("-time")
     )
     if child:
         instances = instances.filter(child=child)
@@ -239,11 +258,10 @@ def _add_diaper_changes(min_date, max_date, events, child):
         )
 
 
-def _add_medication(min_date, max_date, events, child):
+def _add_medication(min_date, max_date, events, child, household):
     instances = (
-        Medication.objects.annotate(
-            db_next_dose_time=F("time") + F("next_dose_interval")
-        )
+        Medication.objects.for_household(household)
+        .annotate(db_next_dose_time=F("time") + F("next_dose_interval"))
         .filter(
             Q(time__range=(min_date, max_date))
             | Q(db_next_dose_time__range=(min_date, max_date))
@@ -300,8 +318,12 @@ def _add_medication(min_date, max_date, events, child):
             )
 
 
-def _add_notes(min_date, max_date, events, child):
-    instances = Note.objects.filter(time__range=(min_date, max_date)).order_by("-time")
+def _add_notes(min_date, max_date, events, child, household):
+    instances = (
+        Note.objects.for_household(household)
+        .filter(time__range=(min_date, max_date))
+        .order_by("-time")
+    )
     if child:
         instances = instances.filter(child=child)
     for instance in instances:
@@ -316,9 +338,11 @@ def _add_notes(min_date, max_date, events, child):
         )
 
 
-def _add_temperature_measurements(min_date, max_date, events, child):
-    instances = Temperature.objects.filter(time__range=(min_date, max_date)).order_by(
-        "-time"
+def _add_temperature_measurements(min_date, max_date, events, child, household):
+    instances = (
+        Temperature.objects.for_household(household)
+        .filter(time__range=(min_date, max_date))
+        .order_by("-time")
     )
     if child:
         instances = instances.filter(child=child)

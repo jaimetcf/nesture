@@ -17,6 +17,7 @@ from core.models import (
     Sleep,
     TummyTime,
 )
+from nesture.tests.utils import default_household, join
 
 
 class ViewsTestCase(TestCase):
@@ -36,6 +37,7 @@ class ViewsTestCase(TestCase):
         cls.user = get_user_model().objects.create_user(
             is_superuser=True, **cls.credentials
         )
+        join(cls.user)
 
         cls.c.login(**cls.credentials)
 
@@ -56,7 +58,10 @@ class ViewsTestCase(TestCase):
         self.assertEqual(page.status_code, 200)
 
         Child.objects.create(
-            first_name="Second", last_name="Child", birth_date="2000-01-01"
+            household=default_household(),
+            first_name="Second",
+            last_name="Child",
+            birth_date="2000-01-01",
         )
         page = self.c.get("/dashboard/")
         self.assertEqual(page.status_code, 200)
@@ -123,6 +128,7 @@ class DashboardCardPermissionsTestCase(TestCase):
         user = get_user_model().objects.create_user(
             username=username, password="password", is_active=True
         )
+        join(user)
         if read_only:
             # The `read_only` group holds `view` on every core model. The
             # permissions are granted to the user directly, rather than by

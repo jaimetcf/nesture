@@ -7,6 +7,8 @@ from django.contrib.contenttypes.models import ContentType
 from django.test import TestCase
 
 from core.apps import add_caregiver_group_permissions, add_read_only_group_permissions
+from nesture.models import Membership
+from nesture.tests.utils import default_household, join
 
 
 class ReadOnlyGroupPermissionsTestCase(TestCase):
@@ -39,6 +41,7 @@ class ReadOnlyGroupPermissionsTestCase(TestCase):
         user = get_user_model().objects.create_user(
             username="readonly", password="readonly", is_active=True
         )
+        join(user, role=Membership.READ_ONLY)
         user.groups.add(
             Group.objects.get(name=settings.NESTURE["READ_ONLY_GROUP_NAME"])
         )
@@ -170,6 +173,7 @@ class CaregiverGroupPermissionsTestCase(TestCase):
         )
         self.group.permissions.remove(permission)
         user = get_user_model().objects.create_user(username="caregiver")
+        join(user)
         user.groups.add(self.group)
         self.assertFalse(user.has_perm("core.add_feeding"))
 

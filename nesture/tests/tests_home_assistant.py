@@ -6,6 +6,7 @@ from django.contrib.auth import get_user_model
 from django.core.management import call_command
 
 from faker import Faker
+from nesture.tests.utils import default_household, join
 
 
 class HomeAssistantMiddlewareTestCase(TestCase):
@@ -31,6 +32,7 @@ class HomeAssistantMiddlewareTestCase(TestCase):
         cls.user = get_user_model().objects.create_user(
             is_superuser=True, is_staff=True, **cls.credentials
         )
+        join(cls.user)
 
     def test_no_ingress_request(self):
         self.c.login(**self.credentials)

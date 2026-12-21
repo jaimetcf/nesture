@@ -8,11 +8,13 @@ from core import models
 from dashboard.templatetags import cards
 
 from unittest import mock
+from nesture.tests.utils import default_household, join
 
 
 class MockUserRequest:
     def __init__(self, user):
         self.user = user
+        self.household = default_household()
 
 
 class TemplateTagsTestCase(TestCase):
@@ -385,18 +387,25 @@ class TemplateTagsTestCase(TestCase):
         user = get_user_model().objects.first()
         child = models.Child.objects.first()
         child_two = models.Child.objects.create(
-            first_name="Child", last_name="Two", birth_date=timezone.localdate()
+            household=default_household(),
+            first_name="Child",
+            last_name="Two",
+            birth_date=timezone.localdate(),
         )
         timers = {
             "no_child": models.Timer.objects.create(
-                user=user, start=timezone.localtime() - timezone.timedelta(hours=3)
+                household=default_household(),
+                user=user,
+                start=timezone.localtime() - timezone.timedelta(hours=3),
             ),
             "child": models.Timer.objects.create(
+                household=default_household(),
                 user=user,
                 child=child,
                 start=timezone.localtime() - timezone.timedelta(hours=2),
             ),
             "child_two": models.Timer.objects.create(
+                household=default_household(),
                 user=user,
                 child=child_two,
                 start=timezone.localtime() - timezone.timedelta(hours=1),

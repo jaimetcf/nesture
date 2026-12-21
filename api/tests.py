@@ -15,6 +15,8 @@ from rest_framework import status
 from rest_framework.test import APIRequestFactory, APITestCase
 
 from webhooks.models import WebhookEndpoint
+from nesture.models import Membership
+from nesture.tests.utils import default_household, join, role_for_group
 
 
 class TestBase:
@@ -47,7 +49,9 @@ class TestBase:
                 return
             user = get_user_model().objects.first()
             start = timezone.now() - timezone.timedelta(minutes=10)
-            timer = models.Timer.objects.create(user=user, start=start)
+            timer = models.Timer.objects.create(
+                household=default_household(), user=user, start=start
+            )
             self.timer_test_data["timer"] = timer.id
 
             if "child" in self.timer_test_data:
@@ -74,7 +78,9 @@ class TestBase:
             user = get_user_model().objects.first()
             child = models.Child.objects.first()
             start = timezone.now() - timezone.timedelta(minutes=10)
-            timer = models.Timer.objects.create(user=user, child=child, start=start)
+            timer = models.Timer.objects.create(
+                household=default_household(), user=user, child=child, start=start
+            )
             self.timer_test_data["timer"] = timer.id
             response = self.client.post(
                 self.endpoint, self.timer_test_data, format="json"
@@ -99,7 +105,9 @@ class AppDataAPITestCase(TestBase.NestureAPITestCaseBase):
         super().setUp()
         self.child = models.Child.objects.get(pk=1)
         self.other_child = models.Child.objects.create(
-            first_name="Other", birth_date=timezone.localdate()
+            household=default_household(),
+            first_name="Other",
+            birth_date=timezone.localdate(),
         )
         self.entry = models.AppData.objects.create(
             child=self.child,
@@ -406,6 +414,7 @@ class AppDataAPITestCase(TestBase.NestureAPITestCaseBase):
                 user = get_user_model().objects.create_user(
                     username=group.lower(), password="password"
                 )
+                join(user, role=role_for_group(group))
                 user.groups.add(Group.objects.get(name=settings.NESTURE[group]))
                 self.client.login(username=group.lower(), password="password")
 
@@ -1362,6 +1371,7 @@ class CaregiverAPITestCase(APITestCase):
         self.caregiver = get_user_model().objects.create_user(
             username="caregiver", password="caregiver", is_active=True
         )
+        join(self.caregiver, role=Membership.CAREGIVER)
         self.caregiver.groups.add(
             Group.objects.get(name=settings.NESTURE["CAREGIVER_GROUP_NAME"])
         )
@@ -1489,6 +1499,7 @@ class CaregiverAPITestCase(APITestCase):
             for owner, allowed in ((self.caregiver, True), (admin, False)):
                 with self.subTest(endpoint=endpoint, owner=owner.username):
                     timer = models.Timer.objects.create(
+                        household=default_household(),
                         child_id=1,
                         user=owner,
                         start=timezone.now() - timezone.timedelta(minutes=5),
@@ -1512,7 +1523,10 @@ class CaregiverAPITestCase(APITestCase):
     def test_timer_owner_is_kept_without_delete_permission(self):
         admin = get_user_model().objects.get(username="admin")
         timer = models.Timer.objects.create(
-            child_id=1, user=admin, start=timezone.now() - timezone.timedelta(minutes=5)
+            household=default_household(),
+            child_id=1,
+            user=admin,
+            start=timezone.now() - timezone.timedelta(minutes=5),
         )
         endpoint = f"{reverse('api:timer-list')}{timer.pk}/"
         response = self.client.patch(endpoint, {"name": "Renamed"}, format="json")
@@ -1534,11 +1548,13 @@ class CaregiverAPITestCase(APITestCase):
     def request_as_caregiver(self):
         request = APIRequestFactory().post("/")
         request.user = self.caregiver
+        request.household = default_household()
         return {"request": request}
 
     def test_timer_reassigned_after_validation_is_not_consumed(self):
         admin = get_user_model().objects.get(username="admin")
         timer = models.Timer.objects.create(
+            household=default_household(),
             child_id=1,
             user=self.caregiver,
             start=timezone.now() - timezone.timedelta(minutes=5),
@@ -1556,7 +1572,9 @@ class CaregiverAPITestCase(APITestCase):
 
     def test_timer_update_does_not_restore_a_stale_owner(self):
         admin = get_user_model().objects.get(username="admin")
-        timer = models.Timer.objects.create(child_id=1, user=self.caregiver)
+        timer = models.Timer.objects.create(
+            household=default_household(), child_id=1, user=self.caregiver
+        )
         serializer = serializers.TimerSerializer(
             timer,
             data={"name": "Renamed"},
@@ -1572,7 +1590,9 @@ class CaregiverAPITestCase(APITestCase):
 
     def test_timer_reassigned_after_validation_cannot_be_taken_back(self):
         admin = get_user_model().objects.get(username="admin")
-        timer = models.Timer.objects.create(child_id=1, user=self.caregiver)
+        timer = models.Timer.objects.create(
+            household=default_household(), child_id=1, user=self.caregiver
+        )
         serializer = serializers.TimerSerializer(
             timer,
             data={"user": self.caregiver.pk},
@@ -1589,7 +1609,9 @@ class CaregiverAPITestCase(APITestCase):
     def test_delete_timer_grant_allows_changing_timer_user(self):
         self.grant("delete_timer")
         admin = get_user_model().objects.get(username="admin")
-        timer = models.Timer.objects.create(child_id=1, user=admin)
+        timer = models.Timer.objects.create(
+            household=default_household(), child_id=1, user=admin
+        )
         response = self.client.patch(
             f"{reverse('api:timer-list')}{timer.pk}/",
             {"user": self.caregiver.pk},
@@ -1602,7 +1624,9 @@ class CaregiverAPITestCase(APITestCase):
     def test_timer_grant_consumes_only_after_successful_validation(self):
         self.grant("delete_timer")
         timer = models.Timer.objects.create(
-            user=self.caregiver, start=timezone.now() - timezone.timedelta(minutes=5)
+            household=default_household(),
+            user=self.caregiver,
+            start=timezone.now() - timezone.timedelta(minutes=5),
         )
         url = reverse("api:sleep-list")
         response = self.client.post(url, {"timer": timer.pk}, format="json")
@@ -1622,7 +1646,7 @@ class CaregiverAPITestCase(APITestCase):
                 self.assertEqual(response.status_code, 400)
 
     def test_tag_permissions_on_post_and_patch(self):
-        models.Tag.objects.create(name="existing")
+        models.Tag.objects.create(household=default_household(), name="existing")
         url = reverse("api:note-list")
         for tags in (["existing"], ["new"]):
             response = self.client.post(
@@ -1666,6 +1690,7 @@ class CaregiverAPITestCase(APITestCase):
     def test_timer_save_failure_rolls_back_entry_and_retains_timer(self):
         self.grant("delete_timer")
         timer = models.Timer.objects.create(
+            household=default_household(),
             child_id=1,
             user=self.caregiver,
             start=timezone.now() - timezone.timedelta(minutes=5),
@@ -1686,7 +1711,7 @@ class CaregiverAPITestCase(APITestCase):
         self.assertTrue(models.Timer.objects.filter(pk=timer.pk).exists())
 
     def test_tag_permission_grants(self):
-        models.Tag.objects.create(name="existing")
+        models.Tag.objects.create(household=default_household(), name="existing")
         self.grant("change_tag")
         url = reverse("api:note-list")
         response = self.client.post(
@@ -1722,6 +1747,7 @@ class CaregiverWebTestCase(APITestCase):
         self.caregiver = get_user_model().objects.create_user(
             username="caregiver", password="caregiver", is_active=True
         )
+        join(self.caregiver, role=Membership.CAREGIVER)
         self.caregiver.groups.add(
             Group.objects.get(name=settings.NESTURE["CAREGIVER_GROUP_NAME"])
         )
@@ -1813,7 +1839,9 @@ class WebhookEndpointAPITestCase(APITestCase):
 
     def test_patch_switches_off_and_replaces_the_secret(self):
         endpoint = WebhookEndpoint.objects.create(
-            name="Phone", url="https://push.example.com/hook/abc"
+            household=default_household(),
+            name="Phone",
+            url="https://push.example.com/hook/abc",
         )
         new_secret = "a-replacement-secret-0123456789"
         response = self.client.patch(
@@ -1829,18 +1857,25 @@ class WebhookEndpointAPITestCase(APITestCase):
 
     def test_delete(self):
         endpoint = WebhookEndpoint.objects.create(
-            name="Phone", url="https://push.example.com/hook/abc"
+            household=default_household(),
+            name="Phone",
+            url="https://push.example.com/hook/abc",
         )
         response = self.client.delete("{}{}/".format(self.endpoint, endpoint.pk))
         self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
         self.assertFalse(WebhookEndpoint.objects.exists())
 
     def test_caregivers_and_read_only_users_cannot_see_or_add_endpoints(self):
-        WebhookEndpoint.objects.create(name="Phone", url="https://push.example.com/a")
+        WebhookEndpoint.objects.create(
+            household=default_household(),
+            name="Phone",
+            url="https://push.example.com/a",
+        )
         for group in ("CAREGIVER_GROUP_NAME", "READ_ONLY_GROUP_NAME"):
             user = get_user_model().objects.create_user(
                 username=group.lower(), password="password"
             )
+            join(user, role=role_for_group(group))
             user.groups.add(Group.objects.get(name=settings.NESTURE[group]))
             self.client.login(username=group.lower(), password="password")
             self.assertEqual(
@@ -2016,6 +2051,7 @@ class CaregiverManagementAPITestCase(APITestCase):
             user = get_user_model().objects.create_user(
                 username=group.lower(), password="password"
             )
+            join(user, role=role_for_group(group))
             user.groups.add(Group.objects.get(name=settings.NESTURE[group]))
             self.client.login(username=group.lower(), password="password")
             response = self.client.post(

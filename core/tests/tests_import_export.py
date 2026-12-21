@@ -10,6 +10,7 @@ from django.db import connection
 from django.test import TestCase
 
 from core import admin, models
+from nesture.tests.utils import default_household, join
 
 
 class ImportTestCase(TestCase):
@@ -28,13 +29,22 @@ class ImportTestCase(TestCase):
                 cursor.execute(sql)
         birth_date = datetime.date(year=2020, month=2, day=10)
         models.Child.objects.create(
-            first_name="Child", last_name="One", birth_date=birth_date
+            household=default_household(),
+            first_name="Child",
+            last_name="One",
+            birth_date=birth_date,
         ).save()
 
     def get_dataset(self, model_name):
         with open(self.base_path + model_name + ".csv", "r") as f:
             data = f.read()
-        return tablib.Dataset().load(data)
+        dataset = tablib.Dataset().load(data)
+        # Children and tags belong to a household, which an import has to name.
+        if model_name in ("child", "tag"):
+            dataset.append_col(
+                [default_household().pk] * len(dataset), header="household"
+            )
+        return dataset
 
     def import_data(self, model, count):
         dataset = self.get_dataset(model._meta.model_name)

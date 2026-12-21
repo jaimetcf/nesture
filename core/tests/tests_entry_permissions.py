@@ -10,6 +10,8 @@ from django.test import TestCase
 from django.utils import timezone
 
 from core import forms, models
+from nesture.models import Membership
+from nesture.tests.utils import default_household, join
 
 
 class EntryPermissionsTestCase(TestCase):
@@ -24,10 +26,12 @@ class EntryPermissionsTestCase(TestCase):
     def setUp(self):
         self.child = models.Child.objects.first()
         self.user = get_user_model().objects.create_user(username="entry-caregiver")
+        join(self.user, role=Membership.CAREGIVER)
         self.user.groups.add(
             Group.objects.get(name=settings.NESTURE["CAREGIVER_GROUP_NAME"])
         )
         self.other = get_user_model().objects.create_user(username="timer-owner")
+        join(self.other)
         # Pumping is deliberately excluded from the caregiver defaults.
         self.grant("add_pumping", "change_pumping")
         self.client.force_login(self.user)
@@ -59,7 +63,10 @@ class EntryPermissionsTestCase(TestCase):
         self.start -= timezone.timedelta(days=1)
         self.end -= timezone.timedelta(days=1)
         return models.Timer.objects.create(
-            user=owner, child=self.child, start=self.start
+            household=default_household(),
+            user=owner,
+            child=self.child,
+            start=self.start,
         )
 
     def test_caregiver_can_consume_own_timer(self):
@@ -164,7 +171,10 @@ class EntryPermissionsTestCase(TestCase):
     def test_timer_reassigned_after_validation_is_not_consumed(self):
         timer = self.timer(self.user)
         form = forms.SleepForm(
-            data=self.entry_data("sleep"), user=self.user, timer=timer.pk
+            data=self.entry_data("sleep"),
+            user=self.user,
+            household=self.child.household,
+            timer=timer.pk,
         )
         self.assertTrue(form.is_valid(), form.errors)
         models.Timer.objects.filter(pk=timer.pk).update(user=self.other)
@@ -184,6 +194,7 @@ class EntryPermissionsTestCase(TestCase):
             },
             instance=timer,
             user=self.user,
+            household=self.child.household,
         )
         self.assertTrue(form.is_valid(), form.errors)
         models.Timer.objects.filter(pk=timer.pk).update(user=self.other)
@@ -196,7 +207,10 @@ class EntryPermissionsTestCase(TestCase):
         self.grant("delete_timer")
         timer = self.timer(self.other)
         form = forms.SleepForm(
-            data=self.entry_data("sleep"), user=self.user, timer=timer.pk
+            data=self.entry_data("sleep"),
+            user=self.user,
+            household=self.child.household,
+            timer=timer.pk,
         )
         self.assertTrue(form.is_valid(), form.errors)
         count = models.Sleep.objects.count()
@@ -209,7 +223,10 @@ class EntryPermissionsTestCase(TestCase):
         self.grant("delete_timer")
         timer = self.timer(self.other)
         form = forms.SleepForm(
-            data=self.entry_data("sleep"), user=self.user, timer=timer.pk
+            data=self.entry_data("sleep"),
+            user=self.user,
+            household=self.child.household,
+            timer=timer.pk,
         )
         self.assertTrue(form.is_valid(), form.errors)
         count = models.Sleep.objects.count()
@@ -246,7 +263,7 @@ class EntryPermissionsTestCase(TestCase):
         }
 
     def test_no_tag_permissions_cannot_create_or_assign_on_add(self):
-        models.Tag.objects.create(name="existing")
+        models.Tag.objects.create(household=default_household(), name="existing")
         self.assertFalse(self.user.has_perm("core.add_tag"))
         self.assertFalse(self.user.has_perm("core.change_tag"))
         for tags in ("existing", "brand-new"):
@@ -260,7 +277,7 @@ class EntryPermissionsTestCase(TestCase):
 
     def test_no_tag_permissions_cannot_assign_create_or_remove_on_edit(self):
         note = self.note()
-        models.Tag.objects.create(name="existing")
+        models.Tag.objects.create(household=default_household(), name="existing")
         for tags in ("first,second,existing", "first,second,brand-new", "first", ""):
             with self.subTest(tags=tags):
                 response = self.client.post(
@@ -296,7 +313,7 @@ class EntryPermissionsTestCase(TestCase):
 
     def test_change_tag_allows_existing_associations_and_removal(self):
         self.grant("change_tag")
-        models.Tag.objects.create(name="existing")
+        models.Tag.objects.create(household=default_household(), name="existing")
         response = self.client.post("/notes/add/", self.note_data(tags="existing"))
         self.assertEqual(response.status_code, 302)
         note = models.Note.objects.latest("pk")
@@ -306,7 +323,9 @@ class EntryPermissionsTestCase(TestCase):
             ("", set()),
         ):
             with self.subTest(tags=tags):
-                models.Tag.objects.get_or_create(name="another")
+                models.Tag.objects.get_or_create(
+                    name="another", household=default_household()
+                )
                 response = self.client.post(
                     f"/notes/{note.pk}/", self.note_data(tags=tags)
                 )

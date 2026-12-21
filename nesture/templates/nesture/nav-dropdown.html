@@ -340,6 +340,23 @@
                             </a>
                             <div class="dropdown-menu dropdown-menu-end"
                                  aria-labelledby="nav-user-menu-link">
+                                {% if memberships|length > 1 %}
+                                    <h6 class="dropdown-header">{% trans "Household" %}</h6>
+                                    <form action="{% url 'nesture:household-switch' %}"
+                                          role="form"
+                                          method="post">
+                                        {% csrf_token %}
+                                        {% for m in memberships %}
+                                            <button name="household"
+                                                    value="{{ m.household_id }}"
+                                                    class="dropdown-item{% if m.household_id == household.id %} active{% endif %}">
+                                                {{ m.household.name }}
+                                            </button>
+                                        {% endfor %}
+                                    </form>
+                                {% elif household %}
+                                    <h6 class="dropdown-header">{{ household.name }}</h6>
+                                {% endif %}
                                 <h6 class="dropdown-header">{% trans "User" %}</h6>
                                 <a href="{% url 'nesture:user-settings' %}"
                                    class="dropdown-item">{% trans "Settings" %}</a>
@@ -353,10 +370,14 @@
                                 </form>
                                 <h6 class="dropdown-header">{% trans "Site" %}</h6>
                                 <a href="{% url 'api:api-root' %}" class="dropdown-item">{% trans "API Browser" %}</a>
-                                {% if request.user.is_staff %}
-                                    <a href="{% url 'nesture:site_settings' %}"
-                                       class="dropdown-item">{% trans "Settings" %}</a>
+                                {% if membership.is_owner %}
+                                    <a href="{% url 'nesture:household-settings' %}"
+                                       class="dropdown-item">{% trans "Household settings" %}</a>
+                                {% endif %}
+                                {% if membership.is_owner or request.user.is_staff %}
                                     <a href="{% url 'core:tag-list' %}" class="dropdown-item">{% trans "Tags" %}</a>
+                                {% endif %}
+                                {% if request.user.is_staff %}
                                     <a href="{% url 'nesture:user-list' %}"
                                        class="dropdown-item">{% trans "Users" %}</a>
                                     <a href="{% url 'admin:index' %}"

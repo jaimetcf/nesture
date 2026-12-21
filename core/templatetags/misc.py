@@ -1,8 +1,6 @@
 # -*- coding: utf-8 -*-
 from django import template
 
-from core.models import Feeding
-
 register = template.Library()
 
 
@@ -22,6 +20,7 @@ def prev(some_list, current_index):
 @register.simple_tag(takes_context=True)
 def feeding_time_diff_base(context, feeding):
     if feeding:
-        return feeding.end if Feeding.settings.feeding_diff_end else feeding.start
+        household = feeding.child.household
+        return feeding.end if household.feeding_diff_end else feeding.start
     else:
         return None

@@ -4,6 +4,7 @@ from django.core.management import call_command
 from django.test import TestCase
 
 from nesture.models import Settings
+from nesture.tests.utils import default_household, join
 
 
 class SettingsTestCase(TestCase):
@@ -13,6 +14,7 @@ class SettingsTestCase(TestCase):
     def test_settings(self):
         credentials = {"username": "Test", "password": "User"}
         user = get_user_model().objects.create_user(is_superuser=True, **credentials)
+        join(user)
         self.assertIsInstance(user.settings, Settings)
         self.assertEqual(user.settings.dashboard_refresh_rate_milliseconds, 60000)
 

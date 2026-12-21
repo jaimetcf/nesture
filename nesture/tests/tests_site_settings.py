@@ -1,58 +1,66 @@
 # -*- coding: utf-8 -*-
+import datetime
+
 from django.contrib.auth import get_user_model
-from django.core.management import call_command
 from django.test import Client as HttpClient, TestCase
 
-from faker import Faker
+from nesture.models import Membership
+from nesture.tests.utils import default_household, join
 
-from core.models import Sleep
 
+class HouseholdSettingsTestCase(TestCase):
+    """The settings that used to be site-wide belong to a household now."""
 
-class SiteSettingsTestCase(TestCase):
-    @classmethod
-    def setUpClass(cls):
-        super(SiteSettingsTestCase, cls).setUpClass()
-        fake = Faker()
-        call_command("migrate", verbosity=0)
-        call_command("fake", verbosity=0)
+    def setUp(self):
+        self.household = default_household()
+        self.owner = get_user_model().objects.create_user("owner", password="pw")
+        join(self.owner)
+        self.caregiver = get_user_model().objects.create_user("sitter", password="pw")
+        join(self.caregiver, role=Membership.CAREGIVER)
 
-        cls.c = HttpClient()
-
-        fake_user = fake.simple_profile()
-        cls.credentials = {
-            "username": fake_user["username"],
-            "password": fake.password(),
-        }
-        cls.user = get_user_model().objects.create_user(
-            is_superuser=True, is_staff=True, **cls.credentials
-        )
+    def client_for(self, user):
+        client = HttpClient()
+        client.force_login(user)
+        return client
 
     def test_settings_default(self):
-        self.c.login(**self.credentials)
-        page = self.c.get("/settings/")
+        page = self.client_for(self.owner).get("/settings/")
         self.assertEqual(page.status_code, 200)
         self.assertEqual(
-            page.context["form"]["core.models__Sleep__nap_start_max"].value(),
-            "18:00:00",
+            page.context["form"]["nap_start_max"].value(), datetime.time(18)
         )
         self.assertEqual(
-            page.context["form"]["core.models__Sleep__nap_start_min"].value(),
-            "06:00:00",
+            page.context["form"]["nap_start_min"].value(), datetime.time(6)
         )
 
     def test_settings_nap_start(self):
-        self.c.login(**self.credentials)
         params = {
-            "core.models__Sleep__nap_start_max": "20:00:00",
-            "core.models__Sleep__nap_start_min": "09:00:00",
+            "name": "Home",
+            "nap_start_max": "20:00:00",
+            "nap_start_min": "09:00:00",
         }
-        page = self.c.post("/settings/", params, follow=True)
+        page = self.client_for(self.owner).post("/settings/", params, follow=True)
         self.assertEqual(page.status_code, 200)
-        self.assertEqual(
-            Sleep.settings.nap_start_max.strftime("%H:%M:%S"),
-            params["core.models__Sleep__nap_start_max"],
-        )
-        self.assertEqual(
-            Sleep.settings.nap_start_min.strftime("%H:%M:%S"),
-            params["core.models__Sleep__nap_start_min"],
-        )
+        self.household.refresh_from_db()
+        self.assertEqual(self.household.name, "Home")
+        self.assertEqual(self.household.nap_start_max, datetime.time(20))
+        self.assertEqual(self.household.nap_start_min, datetime.time(9))
+
+    def test_nap_start_min_must_not_be_after_max(self):
+        params = {
+            "name": "Home",
+            "nap_start_max": "09:00:00",
+            "nap_start_min": "20:00:00",
+        }
+        page = self.client_for(self.owner).post("/settings/", params)
+        self.assertEqual(page.status_code, 200)
+        self.assertTrue(page.context["form"].errors)
+        self.household.refresh_from_db()
+        self.assertEqual(self.household.nap_start_min, datetime.time(6))
+
+    def test_only_the_owner_can_open_them(self):
+        client = self.client_for(self.caregiver)
+        self.assertEqual(client.get("/settings/").status_code, 403)
+        self.assertEqual(client.post("/settings/", {"name": "Mine"}).status_code, 403)
+        self.household.refresh_from_db()
+        self.assertNotEqual(self.household.name, "Mine")

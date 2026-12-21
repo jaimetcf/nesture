@@ -8,6 +8,7 @@ from django.core.management import call_command
 from faker import Faker
 
 from core import models
+from nesture.tests.utils import default_household, join
 
 
 class ViewsTestCase(TestCase):
@@ -28,6 +29,7 @@ class ViewsTestCase(TestCase):
         cls.user = get_user_model().objects.create_user(
             is_superuser=True, **cls.credentials
         )
+        join(cls.user)
 
         cls.c.login(**cls.credentials)
 
@@ -139,6 +141,7 @@ class ReportPermissionsTestCase(TestCase):
         user = get_user_model().objects.create_user(
             username=username, password="password", is_active=True
         )
+        join(user)
         if read_only:
             # The `read_only` group holds `view` on every core model. The
             # permissions are granted to the user directly, rather than by

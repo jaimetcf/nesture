@@ -40,8 +40,8 @@ With those defaults, a caregiver cannot:
 - delete any entry, including a timer;
 - see or record pumping, height, BMI or head circumference, in lists, on the
   dashboard, in the timeline or in reports;
-- manage children, tags, users, change site settings or reach the database
-  admin area.
+- manage children, tags, users, change the household settings or reach the
+  database admin area.
 
 The group is a starting point, not a fixed role. A caregiver is an ordinary
 Django user, so the permissions can be extended per user afterwards — grant the
@@ -142,7 +142,7 @@ A user's type can be:
   other temporary carer; the default timer and tag restrictions above apply)
 - Read only (can access all data but not make new entries)
 - Standard (default, can access and make/edit any type of entry)
-- Staff (can access user management, site settings and the Database Admin area;
+- Staff (can access user management and the Database Admin area;
   available actions still depend on the account's permissions)
 
 There are 2 ways you can create a user from the command line:
@@ -194,3 +194,28 @@ python manage.py createuser --username <username> --email <email>
 ```shell
 python manage.py createuser --help
 ```
+
+## Households
+
+Everything Nesture records belongs to a **household**, and people only ever see
+the data of a household they are a member of. Two families on the same
+installation never see each other's children, entries, tags, timers, webhooks or
+photos.
+
+A user's **role** in a household is one of:
+
+- **Owner**: everything the account's permissions allow, and the household's
+  settings (name, nap hours, how the time between feedings is measured) under
+  the user menu;
+- **Caregiver**: logs entries, within the account's permissions;
+- **Read-only**: can look at the household's data but not change it.
+
+A person can belong to several households, with a different role in each. The
+user menu then lists them, and choosing one switches every page to it. API
+clients choose with the `X-Household` header (see the [API](../api.md)).
+
+Households and memberships are created in the database admin area for now, and
+from the command line with `createuser --household "Name"`. Without
+`--household`, a new user joins the only household there is, or gets one of
+their own when there are several. Settings that used to be site-wide, such as
+the nap hours, are now set per household.

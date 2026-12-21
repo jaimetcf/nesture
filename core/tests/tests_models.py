@@ -10,13 +10,17 @@ from django.test import TestCase
 from django.utils import timezone, translation
 
 from core import models
+from nesture.tests.utils import default_household, join
 
 
 class AppDataTestCase(TestCase):
     def setUp(self):
         call_command("migrate", verbosity=0)
         self.child = models.Child.objects.create(
-            first_name="First", last_name="Last", birth_date=timezone.localdate()
+            household=default_household(),
+            first_name="First",
+            last_name="Last",
+            birth_date=timezone.localdate(),
         )
 
     def test_app_data_create(self):
@@ -111,7 +115,10 @@ class BMITestCase(TestCase):
     def setUp(self):
         call_command("migrate", verbosity=0)
         self.child = models.Child.objects.create(
-            first_name="First", last_name="Last", birth_date=timezone.localdate()
+            household=default_household(),
+            first_name="First",
+            last_name="Last",
+            birth_date=timezone.localdate(),
         )
         self.bmi = models.BMI.objects.create(
             child=self.child,
@@ -131,7 +138,10 @@ class ChildTestCase(TestCase):
 
     def test_child_create(self):
         child = models.Child.objects.create(
-            first_name="First", last_name="Last", birth_date=timezone.localdate()
+            household=default_household(),
+            first_name="First",
+            last_name="Last",
+            birth_date=timezone.localdate(),
         )
         self.assertEqual(child, models.Child.objects.get(first_name="First"))
         self.assertEqual(child.slug, "first-last")
@@ -142,7 +152,10 @@ class ChildTestCase(TestCase):
     def test_child_due_date_optional(self):
         # Due date is optional and defaults to None.
         child = models.Child.objects.create(
-            first_name="No", last_name="Duedate", birth_date=timezone.localdate()
+            household=default_household(),
+            first_name="No",
+            last_name="Duedate",
+            birth_date=timezone.localdate(),
         )
         self.assertIsNone(child.due_date)
 
@@ -150,6 +163,7 @@ class ChildTestCase(TestCase):
         birth_date = datetime.date(2025, 6, 1)
         due_date = datetime.date(2025, 6, 24)
         child = models.Child.objects.create(
+            household=default_household(),
             first_name="Preterm",
             last_name="Child",
             birth_date=birth_date,
@@ -160,7 +174,9 @@ class ChildTestCase(TestCase):
 
     def test_child_create_without_last_name(self):
         child = models.Child.objects.create(
-            first_name="Nolastname", birth_date=timezone.localdate()
+            household=default_household(),
+            first_name="Nolastname",
+            birth_date=timezone.localdate(),
         )
         self.assertEqual(child, models.Child.objects.get(first_name="Nolastname"))
         self.assertEqual(child.slug, "nolastname")
@@ -169,26 +185,36 @@ class ChildTestCase(TestCase):
         self.assertEqual(child.name(reverse=True), "Nolastname")
 
     def test_child_count(self):
-        self.assertEqual(models.Child.count(), 0)
+        self.assertEqual(models.Child.count(default_household()), 0)
         models.Child.objects.create(
-            first_name="First 1", last_name="Last 1", birth_date=timezone.localdate()
+            household=default_household(),
+            first_name="First 1",
+            last_name="Last 1",
+            birth_date=timezone.localdate(),
         )
-        self.assertEqual(models.Child.count(), 1)
+        self.assertEqual(models.Child.count(default_household()), 1)
         child = models.Child.objects.create(
-            first_name="First 2", last_name="Last 2", birth_date=timezone.localdate()
+            household=default_household(),
+            first_name="First 2",
+            last_name="Last 2",
+            birth_date=timezone.localdate(),
         )
-        self.assertEqual(models.Child.count(), 2)
+        self.assertEqual(models.Child.count(default_household()), 2)
         child.delete()
-        self.assertEqual(models.Child.count(), 1)
+        self.assertEqual(models.Child.count(default_household()), 1)
 
     def test_child_birth_datetime(self):
         birth_date = timezone.localdate()
         models.Child.objects.create(
-            first_name="First", last_name="Last", birth_date=birth_date
+            household=default_household(),
+            first_name="First",
+            last_name="Last",
+            birth_date=birth_date,
         )
         self.assertEqual(models.Child.objects.last().birth_datetime(), birth_date)
         birth_time = datetime.datetime.now().time()
         models.Child.objects.create(
+            household=default_household(),
             first_name="Second",
             last_name="Last",
             birth_date=birth_date,
@@ -204,7 +230,10 @@ class DiaperChangeTestCase(TestCase):
     def setUp(self):
         call_command("migrate", verbosity=0)
         self.child = models.Child.objects.create(
-            first_name="First", last_name="Last", birth_date=timezone.localdate()
+            household=default_household(),
+            first_name="First",
+            last_name="Last",
+            birth_date=timezone.localdate(),
         )
         self.change = models.DiaperChange.objects.create(
             child=self.child,
@@ -234,7 +263,10 @@ class DiaperChangeTestCase(TestCase):
         # Create a fresh child so the setUp fixture's DiaperChange doesn't
         # interfere with the count.
         child = models.Child.objects.create(
-            first_name="Color", last_name="Test", birth_date=timezone.localdate()
+            household=default_household(),
+            first_name="Color",
+            last_name="Test",
+            birth_date=timezone.localdate(),
         )
         for color in colors:
             models.DiaperChange.objects.create(
@@ -253,7 +285,10 @@ class FeedingTestCase(TestCase):
     def setUp(self):
         call_command("migrate", verbosity=0)
         self.child = models.Child.objects.create(
-            first_name="First", last_name="Last", birth_date=timezone.localdate()
+            household=default_household(),
+            first_name="First",
+            last_name="Last",
+            birth_date=timezone.localdate(),
         )
 
     def test_feeding_create(self):
@@ -286,7 +321,10 @@ class HeadCircumferenceTestCase(TestCase):
     def setUp(self):
         call_command("migrate", verbosity=0)
         self.child = models.Child.objects.create(
-            first_name="First", last_name="Last", birth_date=timezone.localdate()
+            household=default_household(),
+            first_name="First",
+            last_name="Last",
+            birth_date=timezone.localdate(),
         )
         self.hc = models.HeadCircumference.objects.create(
             child=self.child,
@@ -304,7 +342,10 @@ class HeightTestCase(TestCase):
     def setUp(self):
         call_command("migrate", verbosity=0)
         self.child = models.Child.objects.create(
-            first_name="First", last_name="Last", birth_date=timezone.localdate()
+            household=default_household(),
+            first_name="First",
+            last_name="Last",
+            birth_date=timezone.localdate(),
         )
         self.height = models.Height.objects.create(
             child=self.child,
@@ -322,7 +363,10 @@ class NoteTestCase(TestCase):
     def setUp(self):
         call_command("migrate", verbosity=0)
         self.child = models.Child.objects.create(
-            first_name="First", last_name="Last", birth_date=timezone.localdate()
+            household=default_household(),
+            first_name="First",
+            last_name="Last",
+            birth_date=timezone.localdate(),
         )
 
     def test_note_create(self):
@@ -337,7 +381,10 @@ class PumpingTestCase(TestCase):
     def setUp(self):
         call_command("migrate", verbosity=0)
         self.child = models.Child.objects.create(
-            first_name="First", last_name="Last", birth_date=timezone.localdate()
+            household=default_household(),
+            first_name="First",
+            last_name="Last",
+            birth_date=timezone.localdate(),
         )
         start = timezone.localtime() - timezone.timedelta(days=1)
         end = start + timezone.timedelta(minutes=14)
@@ -358,7 +405,10 @@ class SleepTestCase(TestCase):
     def setUp(self):
         call_command("migrate", verbosity=0)
         self.child = models.Child.objects.create(
-            first_name="First", last_name="Last", birth_date=timezone.localdate()
+            household=default_household(),
+            first_name="First",
+            last_name="Last",
+            birth_date=timezone.localdate(),
         )
 
     def test_sleep_create(self):
@@ -372,8 +422,8 @@ class SleepTestCase(TestCase):
         self.assertEqual(sleep.duration, sleep.end - sleep.start)
 
     def test_sleep_nap(self):
-        models.Sleep.settings.nap_start_min = datetime.time(0, 0, 0)
-        models.Sleep.settings.nap_start_max = datetime.time(23, 59, 59)
+        self.child.household.nap_start_min = datetime.time(0, 0, 0)
+        self.child.household.nap_start_max = datetime.time(23, 59, 59)
         sleep = models.Sleep.objects.create(
             child=self.child,
             start=timezone.now(),
@@ -382,8 +432,8 @@ class SleepTestCase(TestCase):
         self.assertTrue(sleep.nap)
 
     def test_sleep_not_nap(self):
-        models.Sleep.settings.nap_start_min = datetime.time(0, 0, 0)
-        models.Sleep.settings.nap_start_max = datetime.time(0, 0, 0)
+        self.child.household.nap_start_min = datetime.time(0, 0, 0)
+        self.child.household.nap_start_max = datetime.time(0, 0, 0)
         sleep = models.Sleep.objects.create(
             child=self.child,
             start=timezone.now(),
@@ -404,21 +454,28 @@ class TagTestCase(TestCase):
     def setUp(self):
         call_command("migrate", verbosity=0)
         self.child = models.Child.objects.create(
-            first_name="First", last_name="Last", birth_date=timezone.localdate()
+            household=default_household(),
+            first_name="First",
+            last_name="Last",
+            birth_date=timezone.localdate(),
         )
 
     def test_create_tag(self):
-        tag1 = models.Tag.objects.create(name="Tag 1")
+        tag1 = models.Tag.objects.create(household=default_household(), name="Tag 1")
         self.assertEqual(tag1, models.Tag.objects.first())
 
-        tag2 = models.Tag.objects.create(name="Tag 2")
+        tag2 = models.Tag.objects.create(household=default_household(), name="Tag 2")
         self.assertEqual(tag2, models.Tag.objects.filter(name="Tag 2").get())
 
     def test_tag_complementary_color(self):
-        light_tag = models.Tag.objects.create(name="Light Tag", color="#ffffff")
+        light_tag = models.Tag.objects.create(
+            household=default_household(), name="Light Tag", color="#ffffff"
+        )
         self.assertEqual(light_tag.complementary_color, models.Tag.DARK_COLOR)
 
-        dark_tag = models.Tag.objects.create(name="Dark Tag", color="#000000")
+        dark_tag = models.Tag.objects.create(
+            household=default_household(), name="Dark Tag", color="#000000"
+        )
         self.assertEqual(dark_tag.complementary_color, models.Tag.LIGHT_COLOR)
 
     def test_model_tagging(self):
@@ -437,7 +494,10 @@ class TemperatureTestCase(TestCase):
     def setUp(self):
         call_command("migrate", verbosity=0)
         self.child = models.Child.objects.create(
-            first_name="First", last_name="Last", birth_date=timezone.localdate()
+            household=default_household(),
+            first_name="First",
+            last_name="Last",
+            birth_date=timezone.localdate(),
         )
         self.temp = models.Temperature.objects.create(
             child=self.child,
@@ -455,13 +515,18 @@ class TimerTestCase(TestCase):
     def setUp(self):
         call_command("migrate", verbosity=0)
         child = models.Child.objects.create(
-            first_name="First", last_name="Last", birth_date=timezone.localdate()
+            household=default_household(),
+            first_name="First",
+            last_name="Last",
+            birth_date=timezone.localdate(),
         )
         self.user = get_user_model().objects.first()
         self.named = models.Timer.objects.create(
-            name="Named", user=self.user, child=child
+            household=default_household(), name="Named", user=self.user, child=child
         )
-        self.unnamed = models.Timer.objects.create(user=self.user)
+        self.unnamed = models.Timer.objects.create(
+            household=default_household(), user=self.user
+        )
 
     def test_timer_create(self):
         self.assertEqual(self.named, models.Timer.objects.get(name="Named"))
@@ -473,7 +538,10 @@ class TimerTestCase(TestCase):
         self.assertEqual(self.named.title_with_child, str(self.named))
 
         models.Child.objects.create(
-            first_name="Child", last_name="Two", birth_date=timezone.localdate()
+            household=default_household(),
+            first_name="Child",
+            last_name="Two",
+            birth_date=timezone.localdate(),
         )
         self.assertEqual(
             self.named.title_with_child,
@@ -492,7 +560,9 @@ class TimerTestCase(TestCase):
         self.assertGreaterEqual(timezone.localtime(), self.named.start)
 
     def test_timer_duration(self):
-        timer = models.Timer.objects.create(user=get_user_model().objects.first())
+        timer = models.Timer.objects.create(
+            household=default_household(), user=get_user_model().objects.first()
+        )
         timer.start = timezone.localtime() - timezone.timedelta(minutes=30)
         timer.save()
         timer.refresh_from_db()
@@ -506,7 +576,10 @@ class TummyTimeTestCase(TestCase):
     def setUp(self):
         call_command("migrate", verbosity=0)
         self.child = models.Child.objects.create(
-            first_name="First", last_name="Last", birth_date=timezone.localdate()
+            household=default_household(),
+            first_name="First",
+            last_name="Last",
+            birth_date=timezone.localdate(),
         )
 
     def test_tummytime_create(self):
@@ -524,7 +597,10 @@ class WeightTestCase(TestCase):
     def setUp(self):
         call_command("migrate", verbosity=0)
         self.child = models.Child.objects.create(
-            first_name="First", last_name="Last", birth_date=timezone.localdate()
+            household=default_household(),
+            first_name="First",
+            last_name="Last",
+            birth_date=timezone.localdate(),
         )
         self.weight = models.Weight.objects.create(
             child=self.child,
@@ -542,7 +618,10 @@ class MedicationTestCase(TestCase):
     def setUp(self):
         call_command("migrate", verbosity=0)
         self.child = models.Child.objects.create(
-            first_name="First", last_name="Last", birth_date=timezone.localdate()
+            household=default_household(),
+            first_name="First",
+            last_name="Last",
+            birth_date=timezone.localdate(),
         )
         self.medication = models.Medication.objects.create(
             child=self.child,
