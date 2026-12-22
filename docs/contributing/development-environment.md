@@ -36,6 +36,13 @@
 
    If this fails, install `libpq-dev` (e.g. `sudo apt install libpq-dev`) and try again.
 
+   The dev packages include [Playwright](https://playwright.dev/python/), which
+   the [end-to-end tests](#end-to-end-tests) use. Download its browser once:
+
+   ```shell
+   pipenv run playwright install chromium
+   ```
+
 3. Install NVM, then use it to install Node 24.x. To install NVM:
 
    - **Linux and macOS:** follow the
@@ -161,6 +168,23 @@ with `docker compose up -d --wait`.
    The report from the second command ends with a `TOTAL` percentage. This is the
    share of code lines that ran during the tests, not the share of tests that
    passed.
+
+<a id="end-to-end-tests"></a>
+
+5. Run the end-to-end tests
+
+   These open a real browser (Chromium) against a live server and click through
+   the app: sign-up, invitations, two-factor login, every kind of entry, timers,
+   reports, the API and the staff pages. They are slower than the unit tests
+   (about 6 minutes) and are **not** part of `gulp test`.
+
+   ```shell
+   pipenv run python manage.py test e2e --pattern "e2e_*.py" --settings=nesture.settings.test --noinput --parallel 1
+   ```
+
+   Add `E2E_HEADED=1` to watch the browser. To run one file, class or test, and
+   for everything the tests cover, how they work and how to add one, see the
+   [end-to-end test plan](end-to-end-test-plan.md).
 
 <br>
 

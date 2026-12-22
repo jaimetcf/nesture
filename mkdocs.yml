@@ -37,6 +37,7 @@ nav:
       - "contributing/architecture.md"
       - "contributing/translation.md"
       - "contributing/pull-requests.md"
+      - "contributing/end-to-end-test-plan.md"
       - "contributing/known-issues.md"
       - "contributing/gulp-command-reference.md"
   - "import-export.md"

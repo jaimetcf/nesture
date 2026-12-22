@@ -322,7 +322,6 @@ class CaregiverViewSet(
         return (
             get_user_model()
             .objects.filter(
-                groups__name=settings.NESTURE["CAREGIVER_GROUP_NAME"],
                 memberships__household=getattr(self.request, "household", None),
                 memberships__role=Membership.CAREGIVER,
                 is_staff=False,

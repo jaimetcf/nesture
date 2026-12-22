@@ -49,6 +49,11 @@ class NestureDjangoModelPermissions(DjangoModelPermissions):
         # middleware clears it when the request ends.
         permissions.activate(membership)
 
+        if getattr(view, "owner_only", False):
+            # Managing the household's people is the owner's right as such,
+            # not something Django's model permissions on users decide.
+            return membership is not None and membership.is_owner
+
         if not super().has_permission(request, view):
             return False
         if getattr(view, "_ignore_model_permissions", False):

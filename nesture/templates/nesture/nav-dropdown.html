@@ -376,6 +376,14 @@
                                 </form>
                                 <h6 class="dropdown-header">{% trans "Site" %}</h6>
                                 <a href="{% url 'api:api-root' %}" class="dropdown-item">{% trans "API Browser" %}</a>
+                                {% if household %}
+                                    <form action="{% url 'nesture:household-leave' %}"
+                                          role="form"
+                                          method="post">
+                                        {% csrf_token %}
+                                        <button class="dropdown-item">{% trans "Leave this household" %}</button>
+                                    </form>
+                                {% endif %}
                                 {% if membership.is_owner %}
                                     <a href="{% url 'nesture:household-settings' %}"
                                        class="dropdown-item">{% trans "Household settings" %}</a>

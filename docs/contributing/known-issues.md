@@ -4,6 +4,67 @@ Problems that exist today, are understood, and are deliberately left for a
 later change. Each entry says what is wrong, why it does not hurt yet, and how
 to fix it.
 
+## Bugs found by the end-to-end tests
+
+These were found by the [end-to-end tests](end-to-end-test-plan.md) and are
+not fixed yet. Each is pinned by a test marked `expectedFailure`, so the suite
+is green today and **turns red the moment a bug is fixed**; at that point
+remove the marker from the test. Plan to fix each on its own branch.
+
+### Buttons with a `name` are not sent when the form is submitted
+
+**Where:** `nesture/static_src/js/nesture.js` (the handler that shows a spinner
+on the submit button, around line 41).
+
+**What happens:** on submit, the handler sets `disabled` on the submit button.
+A disabled button is left out of the data the browser sends, so a form that
+relies on the button's `name` arrives without it.
+
+**Who is affected:**
+
+- **Switching household** in the user menu: each household is a
+  `<button name="household" value="...">`. The server gets no `household`,
+  answers `400 Bad Request`, and the household does not change. Anyone who
+  belongs to more than one household cannot switch from the menu (the list of
+  households and the active one are shown correctly).
+- **Regenerating the API key** on `/user/settings/` and `/user/add-device/`
+  (`<button name="api_key_regenerate">`): `400 Bad Request`.
+
+Forms whose buttons have no name (almost all of them) are not affected.
+
+**Fix:** keep the button enabled until the browser has built the form data, for
+example disable it in a `setTimeout(..., 0)` after the submit event, or copy the
+button's name and value into a hidden input before disabling it. Then remove
+the `expectedFailure` marker from `test_the_user_menu_switches_household`
+(`e2e/e2e_households.py`) and `test_regenerate_the_old_style_key`
+(`e2e/e2e_account.py`).
+
+### A note can be dated in the future
+
+**Where:** `core/models.py`, `Note`.
+
+**What happens:** every other entry with a time or date (feedings, sleep,
+diaper changes, temperature, weight, and so on) refuses a moment in the future
+("Date/time can not be in the future."). `Note` has no such check, so a note
+for tomorrow is saved. This is also the only way to put an entry at an
+impossible time.
+
+**Fix:** call `validate_time(self.time, "time")` in `Note.clean()`, as the other
+models do. Remove the marker from `test_a_note_in_the_future_is_refused`
+(`e2e/e2e_entries.py`).
+
+### A child can be born in the future
+
+**Where:** `core/models.py`, `Child`.
+
+**What happens:** `birth_date` is not checked, so `2999-01-01` is accepted. The
+child then has a negative age, which the dashboard and reports are not written
+for.
+
+**Fix:** validate `birth_date` (and `due_date`, which may be later than today
+but not absurdly so) in `Child.clean()`. Remove the marker from
+`test_a_birth_date_in_the_future_is_refused` (`e2e/e2e_entries.py`).
+
 ## Model changes without migrations (`makemigrations --check` fails)
 
 Running

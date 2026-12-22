@@ -1,6 +1,7 @@
 import os
 import dj_database_url
 
+from django.contrib.messages import constants as messages_constants
 from django.utils.translation import gettext_lazy as _
 from dotenv import load_dotenv, find_dotenv
 
@@ -150,6 +151,9 @@ AUTHENTICATION_BACKENDS = [
     # What a user may do in a household comes from their role there.
     "nesture.permissions.HouseholdRoleBackend",
 ]
+
+# Bootstrap calls the red alert "danger".
+MESSAGE_TAGS = {messages_constants.ERROR: "danger"}
 
 LOGIN_REDIRECT_URL = "nesture:root-router"
 

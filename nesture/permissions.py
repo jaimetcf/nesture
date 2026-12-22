@@ -75,6 +75,8 @@ def role_permissions(role):
                 if name in CAREGIVER_ADD_CHANGE_MODELS:
                     granted.add(f"core.add_{name}")
                     granted.add(f"core.change_{name}")
+    # Everyone can read their own profile (the API's /profile endpoint).
+    granted.add("nesture.view_settings")
     return frozenset(granted)
 
 
