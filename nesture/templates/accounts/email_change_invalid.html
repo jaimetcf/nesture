@@ -1,0 +1,10 @@
+{% extends "nesture/page.html" %}
+{% load i18n %}
+{% block title %}
+    {% trans "Link not valid" %}
+{% endblock %}
+{% block content %}
+    <h1>{% trans "Link not valid" %}</h1>
+    <p>{% trans "This link is not valid, has expired, or belongs to another account." %}</p>
+    <a href="{% url 'nesture:email-change' %}">{% trans "Start again" %}</a>
+{% endblock %}

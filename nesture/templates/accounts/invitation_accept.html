@@ -1,0 +1,29 @@
+{% extends "registration/base.html" %}
+{% load i18n %}
+{% block title %}
+    {% trans "Join a household" %}
+{% endblock %}
+{% block content %}
+    <p class="text-center">
+        {% blocktrans trimmed with household=invitation.household.name role=invitation.get_role_display %}
+            You are invited to join "{{ household }}" as {{ role }}.
+        {% endblocktrans %}
+    </p>
+    {% if form %}
+        {% trans "Join and create my account" as submit %}
+        {% include "accounts/_auth_form.html" %}
+    {% elif matches %}
+        <form method="post">
+            {% csrf_token %}
+            <button class="btn btn-primary w-100" type="submit">{% trans "Join" %}</button>
+        </form>
+    {% else %}
+        <div class="alert alert-warning">
+            {% blocktrans trimmed %}
+                This invitation was sent to another email address than the one
+                of the account you are logged in to. Log out and open the link
+                again with the right account.
+            {% endblocktrans %}
+        </div>
+    {% endif %}
+{% endblock %}

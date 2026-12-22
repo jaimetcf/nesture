@@ -18,9 +18,11 @@ from django.http import (
     HttpResponse,
     StreamingHttpResponse,
 )
+from django.urls import reverse
 from django.urls.base import set_script_prefix, get_script_prefix
 
-from .models import access_expired
+from . import permissions
+from .models import TotpDevice, access_expired
 from .tenancy import SESSION_KEY, resolve_membership
 
 
@@ -282,7 +284,13 @@ class ActiveHousehold:
     def __call__(self, request):
         request.membership = None
         request.household = None
-        return self.get_response(request)
+        permissions.clear()
+        try:
+            return self.get_response(request)
+        finally:
+            # Permissions follow the membership of the request being served and
+            # must never carry over to the next one on this thread.
+            permissions.clear()
 
     def process_view(self, request, view_func, view_args, view_kwargs):
         user = getattr(request, "user", None)
@@ -293,4 +301,37 @@ class ActiveHousehold:
         membership = resolve_membership(user, requested)
         request.membership = membership
         request.household = membership.household if membership else None
+        permissions.activate(membership)
         return None
+
+
+class StaffTwoFactor:
+    """
+    Staff can reach every household's data in the admin, so when
+    ``REQUIRE_2FA_FOR_STAFF`` is on they must have two-factor login set up:
+    until they do, every page leads to the setup page. The API (which has its
+    own tokens) and the pages needed to set it up are left alone.
+    """
+
+    EXEMPT_PREFIXES = ("/api/", "/static/", "/user/two-factor/", "/logout/")
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        user = request.user
+        if (
+            settings.REQUIRE_2FA_FOR_STAFF
+            and user.is_authenticated
+            and (user.is_staff or user.is_superuser)
+            and not request.path.startswith(self.EXEMPT_PREFIXES)
+            and not TotpDevice.objects.filter(
+                user=user, confirmed_at__isnull=False
+            ).exists()
+        ):
+            messages.warning(
+                request,
+                _("Staff accounts must turn on two-factor login before continuing."),
+            )
+            return HttpResponseRedirect(reverse("nesture:two-factor-setup"))
+        return self.get_response(request)

@@ -1,0 +1,14 @@
+{% extends "nesture/page.html" %}
+{% load i18n qr_code %}
+{% block title %}
+    {% trans "Set up two-factor login" %}
+{% endblock %}
+{% block content %}
+    <h1>{% trans "Set up two-factor login" %}</h1>
+    <p>{% trans "Scan this code with an authenticator app, or type the key in, then enter the 6-digit code the app shows." %}</p>
+    <div style="display:inline-block; background-color:white">{% qr_from_text uri size="s" %}</div>
+    <p class="mt-2">
+        {% trans "Key" %}: <samp>{{ secret }}</samp>
+    </p>
+    {% include "nesture/form.html" %}
+{% endblock %}

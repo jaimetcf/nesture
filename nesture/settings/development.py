@@ -10,6 +10,11 @@ ALLOWED_HOSTS = [
 SECRET_KEY = os.environ.get("SECRET_KEY") or "DEVELOPMENT!!"
 DEBUG = bool(strtobool(os.environ.get("DEBUG") or "True"))
 
+# Local conveniences that the hosted product must not have.
+CREATE_DEFAULT_ADMIN = True
+REQUIRE_2FA_FOR_STAFF = False
+SIGNUP_ENABLED = True
+
 
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/5.0/howto/static-files/

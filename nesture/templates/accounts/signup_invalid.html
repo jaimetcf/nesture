@@ -1,0 +1,11 @@
+{% extends "registration/base.html" %}
+{% load i18n %}
+{% block title %}
+    {% trans "Link not valid" %}
+{% endblock %}
+{% block content %}
+    <p class="text-center">{% trans "This link is not valid or has expired." %}</p>
+    <p class="text-center">
+        <a href="{% url 'nesture:signup' %}">{% trans "Start again" %}</a>
+    </p>
+{% endblock %}

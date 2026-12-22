@@ -1,0 +1,13 @@
+{% extends "registration/base.html" %}
+{% load i18n %}
+{% block title %}
+    {% trans "Sign up" %}
+{% endblock %}
+{% block content %}
+    <p class="text-center">{% trans "Create a household to track your baby's days. We will email you a link to confirm your address and choose a password." %}</p>
+    {% trans "Send me the link" as submit %}
+    {% include "accounts/_auth_form.html" %}
+    <div class="bg-faded text-center px-4 py-3 rounded-bottom">
+        <a href="{% url 'nesture:login' %}">{% trans "I already have an account" %}</a>
+    </div>
+{% endblock %}

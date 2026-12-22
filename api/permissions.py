@@ -2,6 +2,7 @@
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.permissions import DjangoModelPermissions
 
+from nesture import permissions
 from nesture.tenancy import API_HEADER, is_household_scoped, resolve_membership
 
 
@@ -44,6 +45,9 @@ class NestureDjangoModelPermissions(DjangoModelPermissions):
             raise PermissionDenied("You are not a member of that household.")
         request.membership = membership
         request.household = membership.household if membership else None
+        # What the user may do is decided by their role in this household. The
+        # middleware clears it when the request ends.
+        permissions.activate(membership)
 
         if not super().has_permission(request, view):
             return False

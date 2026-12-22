@@ -1,10 +1,13 @@
 # -*- coding: utf-8 -*-
 import datetime
+import hashlib
+import secrets
 import zoneinfo
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.db import models
+from django.db.models.functions import Lower
 from django.db.models.signals import post_save
 from django.dispatch import receiver
 from django.utils import timezone
@@ -300,6 +303,217 @@ class Membership(models.Model):
         if self.can_write:
             return True
         return permission.rpartition(".")[2].startswith("view_")
+
+
+def hash_secret(value):
+    """The one-way form in which tokens and codes are stored."""
+    return hashlib.sha256(value.encode()).hexdigest()
+
+
+class Invitation(models.Model):
+    """
+    An owner's invitation for someone to join their household.
+
+    The link in the email carries a random token; only its hash is stored, so a
+    copy of the database cannot be used to accept an invitation. Whoever holds
+    the link has seen the email, which is also what proves the address belongs
+    to them.
+    """
+
+    LIFETIME = datetime.timedelta(days=7)
+
+    household = models.ForeignKey(
+        Household,
+        on_delete=models.CASCADE,
+        related_name="invitations",
+        verbose_name=_("Household"),
+    )
+    email = models.EmailField(verbose_name=_("Email"))
+    role = models.CharField(
+        choices=Membership.ROLES,
+        default=Membership.CAREGIVER,
+        max_length=20,
+        verbose_name=_("Role"),
+    )
+    token_hash = models.CharField(max_length=64, unique=True, editable=False)
+    invited_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+    )
+    created = models.DateTimeField(auto_now_add=True, verbose_name=_("Created"))
+    expires = models.DateTimeField(verbose_name=_("Expires"))
+    accepted_at = models.DateTimeField(null=True, blank=True)
+    accepted_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+    )
+    revoked_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            # At most one open invitation per address and household; inviting
+            # again sends a fresh link instead.
+            models.UniqueConstraint(
+                Lower("email"),
+                "household",
+                condition=models.Q(accepted_at__isnull=True, revoked_at__isnull=True),
+                name="unique_open_invitation",
+            )
+        ]
+        ordering = ["-created"]
+        verbose_name = _("Invitation")
+        verbose_name_plural = _("Invitations")
+
+    def __str__(self):
+        return "{} -> {} ({})".format(self.email, self.household, self.role)
+
+    @property
+    def is_open(self):
+        return self.accepted_at is None and self.revoked_at is None
+
+    @property
+    def is_usable(self):
+        return self.is_open and self.expires > timezone.now()
+
+    def new_token(self):
+        """Replace the link: returns the new token, which is not stored."""
+        token = secrets.token_urlsafe(32)
+        self.token_hash = hash_secret(token)
+        self.expires = timezone.now() + self.LIFETIME
+        return token
+
+    @classmethod
+    def by_token(cls, token):
+        try:
+            return cls.objects.select_related("household").get(
+                token_hash=hash_secret(token or "")
+            )
+        except cls.DoesNotExist:
+            return None
+
+
+class ApiToken(models.Model):
+    """
+    A named API key a user made for an application, listed and revoked on the
+    user's tokens page. Only a hash of the key is stored: it is shown once, when
+    it is made.
+    """
+
+    PREFIX = "nst_"
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="api_tokens",
+        verbose_name=_("User"),
+    )
+    name = models.CharField(max_length=100, verbose_name=_("Name"))
+    key_hash = models.CharField(max_length=64, unique=True, editable=False)
+    hint = models.CharField(max_length=16, editable=False)
+    created = models.DateTimeField(auto_now_add=True, verbose_name=_("Created"))
+    last_used = models.DateTimeField(null=True, blank=True, verbose_name=_("Last used"))
+
+    class Meta:
+        ordering = ["-created"]
+        verbose_name = _("API token")
+        verbose_name_plural = _("API tokens")
+
+    def __str__(self):
+        return "{} ({}...)".format(self.name, self.hint)
+
+    @classmethod
+    def issue(cls, user, name):
+        """Make a token. Returns it and the key, which is not stored."""
+        key = cls.PREFIX + secrets.token_urlsafe(32)
+        token = cls.objects.create(
+            user=user,
+            name=name,
+            key_hash=hash_secret(key),
+            hint=key[: len(cls.PREFIX) + 4],
+        )
+        return token, key
+
+    @classmethod
+    def by_key(cls, key):
+        if not key.startswith(cls.PREFIX):
+            return None
+        try:
+            return cls.objects.select_related("user").get(key_hash=hash_secret(key))
+        except cls.DoesNotExist:
+            return None
+
+
+class TotpDevice(models.Model):
+    """The authenticator app a user signs in with, as a second factor."""
+
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="totp_device",
+    )
+    secret = models.CharField(max_length=64, editable=False)
+    confirmed_at = models.DateTimeField(null=True, blank=True)
+    # The last time step accepted, so a code cannot be used twice.
+    last_counter = models.BigIntegerField(default=0, editable=False)
+    created = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = _("Authenticator")
+        verbose_name_plural = _("Authenticators")
+
+    def __str__(self):
+        return str(self.user)
+
+    @property
+    def is_confirmed(self):
+        return self.confirmed_at is not None
+
+
+class RecoveryCode(models.Model):
+    """A single-use code that replaces an authenticator code, for a lost phone."""
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="recovery_codes",
+    )
+    code_hash = models.CharField(max_length=64, editable=False)
+    used_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        indexes = [
+            models.Index(fields=["user", "code_hash"], name="nesture_rec_user_code_idx")
+        ]
+
+    @classmethod
+    def issue(cls, user, count=8):
+        """Replace the user's codes with new ones. Returns the codes to show."""
+        cls.objects.filter(user=user).delete()
+        codes = [
+            "-".join(
+                (secrets.token_hex(2) + secrets.token_hex(2))[i : i + 4] for i in (0, 4)
+            )
+            for _ in range(count)
+        ]
+        cls.objects.bulk_create(
+            [cls(user=user, code_hash=hash_secret(code)) for code in codes]
+        )
+        return codes
+
+    @classmethod
+    def consume(cls, user, code):
+        """Use a code. True if it was one of the user's unused codes."""
+        code = (code or "").strip().lower().replace(" ", "")
+        updated = cls.objects.filter(
+            user=user, code_hash=hash_secret(code), used_at__isnull=True
+        ).update(used_at=timezone.now())
+        return updated == 1
 
 
 def access_expired(user):

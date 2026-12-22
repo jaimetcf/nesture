@@ -1,0 +1,65 @@
+{% extends "nesture/page.html" %}
+{% load i18n %}
+{% block title %}
+    {% trans "API tokens" %}
+{% endblock %}
+{% block breadcrumbs %}
+    <li class="breadcrumb-item">{% trans "User" %}</li>
+    <li class="breadcrumb-item active">{% trans "API tokens" %}</li>
+{% endblock %}
+{% block content %}
+    <h1>{% trans "API tokens" %}</h1>
+    {% if new_key %}
+        <div class="alert alert-success">
+            {% trans "Copy this token now. It is not shown again." %}
+            <div><samp id="new-api-token">{{ new_key }}</samp></div>
+        </div>
+    {% endif %}
+    <table class="table">
+        <thead>
+            <tr>
+                <th>{% trans "Name" %}</th>
+                <th>{% trans "Token" %}</th>
+                <th>{% trans "Created" %}</th>
+                <th>{% trans "Last used" %}</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for t in tokens %}
+                <tr>
+                    <td>{{ t.name }}</td>
+                    <td>
+                        <samp>{{ t.hint }}…</samp>
+                    </td>
+                    <td>{{ t.created|date:"SHORT_DATE_FORMAT" }}</td>
+                    <td>{{ t.last_used|date:"SHORT_DATETIME_FORMAT"|default:"—" }}</td>
+                    <td>
+                        <form method="post" action="{% url 'nesture:token-revoke' t.pk %}">
+                            {% csrf_token %}
+                            <button class="btn btn-sm btn-danger">{% trans "Revoke" %}</button>
+                        </form>
+                    </td>
+                </tr>
+            {% endfor %}
+            {% if legacy %}
+                <tr>
+                    <td>{% trans "Default key" %}</td>
+                    <td>
+                        <samp>{{ legacy.key|slice:":4" }}…</samp>
+                    </td>
+                    <td>{{ legacy.created|date:"SHORT_DATE_FORMAT" }}</td>
+                    <td></td>
+                    <td>
+                        <form method="post" action="{% url 'nesture:token-revoke-default' %}">
+                            {% csrf_token %}
+                            <button class="btn btn-sm btn-danger">{% trans "Revoke" %}</button>
+                        </form>
+                    </td>
+                </tr>
+            {% endif %}
+        </tbody>
+    </table>
+    <h2 class="h4">{% trans "New token" %}</h2>
+    {% include "nesture/form.html" %}
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "nesture/page.html" %}
+{% load i18n %}
+{% block title %}
+    {% trans "Delete account" %}
+{% endblock %}
+{% block breadcrumbs %}
+    <li class="breadcrumb-item">{% trans "User" %}</li>
+    <li class="breadcrumb-item active">{% trans "Delete account" %}</li>
+{% endblock %}
+{% block content %}
+    <h1>{% trans "Delete account" %}</h1>
+    {% if protected %}
+        <div class="alert alert-warning">{% trans "Staff accounts cannot be deleted here." %}</div>
+    {% elif blocked %}
+        <div class="alert alert-warning">
+            {% trans "You are the only owner of a household that has other members. Make one of them an owner first:" %}
+            {% for h in blocked %}<strong>{{ h.name }}</strong>{% if not forloop.last %},{% endif %}{% endfor %}
+        </div>
+    {% else %}
+        <div class="alert alert-danger">
+            {% blocktrans trimmed %}
+                This deletes your account for good. Households where you are the
+                only member are deleted with all their children and entries.
+            {% endblocktrans %}
+        </div>
+        {% include "nesture/form.html" %}
+    {% endif %}
+{% endblock %}

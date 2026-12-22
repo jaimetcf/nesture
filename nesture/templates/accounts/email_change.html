@@ -1,0 +1,14 @@
+{% extends "nesture/page.html" %}
+{% load i18n %}
+{% block title %}
+    {% trans "Change email" %}
+{% endblock %}
+{% block breadcrumbs %}
+    <li class="breadcrumb-item">{% trans "User" %}</li>
+    <li class="breadcrumb-item active">{% trans "Change email" %}</li>
+{% endblock %}
+{% block content %}
+    <h1>{% trans "Change email" %}</h1>
+    <p>{% blocktrans with email=request.user.email %}Your address is now {{ email }}. We will send a link to the new address to confirm it.{% endblocktrans %}</p>
+    {% include "nesture/form.html" %}
+{% endblock %}

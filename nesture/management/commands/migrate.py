@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.management.commands import migrate
 
@@ -10,6 +11,11 @@ class Command(migrate.Command):
 
     def handle(self, *args, **kwargs):
         super(Command, self).handle(*args, **kwargs)
+
+        # Never in the hosted product: a published default password is an open
+        # door. Create the first account with `manage.py createuser` instead.
+        if not settings.CREATE_DEFAULT_ADMIN:
+            return
 
         superusers = get_user_model().objects.filter(is_superuser=True)
         if len(superusers) == 0:

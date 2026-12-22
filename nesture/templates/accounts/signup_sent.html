@@ -1,0 +1,21 @@
+{% extends "registration/base.html" %}
+{% load i18n %}
+{% block title %}
+    {% trans "Check your email" %}
+{% endblock %}
+{% block content %}
+    <h2 class="h4 text-center">{% trans "Check your email" %}</h2>
+    <p class="text-center">
+        {% blocktrans trimmed %}
+            If this address can sign up, a message with a link is on its way.
+            The link works for 3 days.
+        {% endblocktrans %}
+        {% if email %}
+            <br>
+            <strong>{{ email }}</strong>
+        {% endif %}
+    </p>
+    <p class="text-center">
+        <a href="{% url 'nesture:signup' %}">{% trans "Use another address" %}</a>
+    </p>
+{% endblock %}

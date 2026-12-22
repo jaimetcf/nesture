@@ -1,0 +1,38 @@
+{% extends "nesture/page.html" %}
+{% load i18n %}
+{% block title %}
+    {% trans "Two-factor login" %}
+{% endblock %}
+{% block breadcrumbs %}
+    <li class="breadcrumb-item">{% trans "User" %}</li>
+    <li class="breadcrumb-item active">{% trans "Two-factor login" %}</li>
+{% endblock %}
+{% block content %}
+    <h1>{% trans "Two-factor login" %}</h1>
+    {% if enabled %}
+        <p>{% trans "Two-factor login is on. To turn it off or get new recovery codes, enter your password and a current code." %}</p>
+        <form method="post" class="mb-3">
+            {% csrf_token %}
+            {% for field in form %}
+                <div class="mb-2">
+                    <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                </div>
+            {% endfor %}
+            <button class="btn btn-primary"
+                    formaction="{% url 'nesture:two-factor-recovery' %}">{% trans "New recovery codes" %}</button>
+            {% if not required %}
+                <button class="btn btn-danger"
+                        formaction="{% url 'nesture:two-factor-disable' %}">{% trans "Turn off" %}</button>
+            {% endif %}
+        </form>
+    {% else %}
+        <p>
+            {% trans "Add a second step to logging in with an authenticator app on your phone." %}
+            {% if required %}
+                {% trans "It is required for staff accounts." %}
+            {% endif %}
+        </p>
+        <a class="btn btn-primary" href="{% url 'nesture:two-factor-setup' %}">{% trans "Set up" %}</a>
+    {% endif %}
+{% endblock %}

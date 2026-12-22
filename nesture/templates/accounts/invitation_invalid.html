@@ -1,0 +1,11 @@
+{% extends "registration/base.html" %}
+{% load i18n %}
+{% block title %}
+    {% trans "Invitation not valid" %}
+{% endblock %}
+{% block content %}
+    <p class="text-center">{% trans "This invitation is not valid any more. It may have expired, been withdrawn or already been used. Ask the household owner to send a new one." %}</p>
+    <p class="text-center">
+        <a href="{% url 'nesture:login' %}">{% trans "Log in" %}</a>
+    </p>
+{% endblock %}

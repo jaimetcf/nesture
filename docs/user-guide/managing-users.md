@@ -219,3 +219,52 @@ from the command line with `createuser --household "Name"`. Without
 `--household`, a new user joins the only household there is, or gets one of
 their own when there are several. Settings that used to be site-wide, such as
 the nap hours, are now set per household.
+
+## Accounts and Households
+
+### Signing up
+
+With `SIGNUP_ENABLED`, the login page links to a sign-up form (name, email,
+household name). A link is emailed; opening it asks for a password and creates
+the account, a household, and makes the new user its owner. If the address
+already has an account, the email says so instead of a link, and the page looks
+the same, so the form does not reveal who has an account.
+
+Users log in with their email address (or username) and password.
+
+### Members and invitations
+
+Owners open **Household members** in the user menu. They can invite someone by
+email with a role (owner, caregiver or read-only), withdraw or resend an
+invitation (a new link replaces the old one), change a member's role, and remove
+a member. Invitations last 7 days. Whoever opens the link has proved they own
+the address: someone without an account chooses a name and password and joins;
+someone with an account logs in and joins, and then belongs to both
+households. A household always keeps at least one owner. Any member can leave a
+household, except its last owner.
+
+What a member may do comes from their role in the household they are using,
+so someone who is an owner in one household and read-only in another has
+exactly those rights in each. (Accounts that an administrator gave groups or
+individual permissions keep exactly those, as before.)
+
+### Email, password and deleting the account
+
+Users change their email from the user menu: the new address gets a link,
+and the old address is told afterwards. Password changes and password reset
+work as before. **Delete account** asks for the password, deletes households
+where the user is the only member, and is refused for the only owner of a
+household that has other members (make one of them an owner first).
+
+### Two-factor login
+
+Any user can add an authenticator app (TOTP) under **Two-factor login**. Setup
+shows a QR code, checks a code, and shows eight single-use recovery codes once.
+Turning it off or getting new codes needs the password and a code. With
+`REQUIRE_2FA_FOR_STAFF`, staff must set it up and cannot turn it off.
+
+### Limits
+
+Sign-up, sign-up links, password reset, invitations, email changes, second-factor
+codes, account deletion and wrong API tokens are rate limited; the limits are in
+`RATE_LIMITS` in the settings. Too many attempts get a 429 response.

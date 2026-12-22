@@ -2,6 +2,10 @@ from .base import *
 
 SECRET_KEY = "TESTS"
 
+CREATE_DEFAULT_ADMIN = True
+REQUIRE_2FA_FOR_STAFF = False
+SIGNUP_ENABLED = True
+
 # Password hasher configuration
 # See https://docs.djangoproject.com/en/5.0/ref/settings/#password-hashers
 # See https://docs.djangoproject.com/en/5.0/topics/testing/overview/#password-hashing

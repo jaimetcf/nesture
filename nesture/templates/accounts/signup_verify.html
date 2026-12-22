@@ -1,0 +1,15 @@
+{% extends "registration/base.html" %}
+{% load i18n %}
+{% block title %}
+    {% trans "Choose a password" %}
+{% endblock %}
+{% block content %}
+    <p class="text-center">
+        {% blocktrans trimmed with name=data.name email=data.email household=data.household %}
+            Welcome, {{ name }}. Choose a password for {{ email }} to create
+            the household "{{ household }}".
+        {% endblocktrans %}
+    </p>
+    {% trans "Create my account" as submit %}
+    {% include "accounts/_auth_form.html" %}
+{% endblock %}

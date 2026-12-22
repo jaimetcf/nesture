@@ -1,0 +1,13 @@
+{% extends "registration/base.html" %}
+{% load i18n %}
+{% block title %}
+    {% trans "Two-factor login" %}
+{% endblock %}
+{% block content %}
+    <p class="text-center">{% trans "Enter the 6-digit code from your authenticator app, or one of your recovery codes." %}</p>
+    {% trans "Log in" as submit %}
+    {% include "accounts/_auth_form.html" %}
+    <p class="text-center mt-3">
+        <a href="{% url 'nesture:login' %}">{% trans "Cancel" %}</a>
+    </p>
+{% endblock %}

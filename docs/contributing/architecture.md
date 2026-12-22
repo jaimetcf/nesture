@@ -254,6 +254,30 @@ If there is no reverse proxy, clients connect to the application server
 - **Code:** `nesture/tenancy.py`, `nesture/mixins.py`, `nesture/middleware.py`,
   `api/permissions.py`
 
+### Accounts
+
+`nesture/account_views.py` and `account_forms.py` hold sign-up, login,
+members, email change, deletion, tokens and two-factor.
+
+- **Sign-up** creates no row until the emailed link is opened (a signed token,
+  `django.core.signing`, 3 days); the password is chosen there. Emails are
+  unique, case-insensitively, by a Postgres index on `lower(email)`.
+- **Roles to permissions**: `nesture/permissions.py` has an auth backend that
+  answers `has_perm` from the _active_ membership (`ActiveHousehold` and the API
+  permission class set it for the request). Users with groups or individual
+  permissions keep exactly those.
+- **Invitations** store a hash of the token; a partial unique constraint keeps
+  one open invitation per address and household.
+- **Two-factor**: `nesture/totp.py` (RFC 6238, standard library only). A correct
+  password with a confirmed device puts `pre_2fa` in the session and the user
+  logs in at `/login/verify/`; `/admin/login/` redirects to the normal login.
+  `StaffTwoFactor` middleware enforces it for staff.
+- **Rate limits** (`nesture/ratelimit.py`) count in the Django cache by client
+  address (`nesture/net.py`, `CLIENT_IP_HEADER`/`TRUSTED_PROXY_COUNT`) and by
+  email or user. The cache is the database now; step 8 moves it to Redis.
+- `nesture/checks.py` refuses `HOSTED_PRODUCT` with reverse proxy auth, Home
+  Assistant support, the default admin, or without staff two-factor.
+
 ### Webhook event recorder
 
 - **Does:** Listens for save and delete signals and queues an event for each

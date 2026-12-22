@@ -1,0 +1,17 @@
+{% extends "nesture/page.html" %}
+{% load i18n %}
+{% block title %}
+    {% trans "Recovery codes" %}
+{% endblock %}
+{% block content %}
+    <h1>{% trans "Recovery codes" %}</h1>
+    <div class="alert alert-warning">{% trans "Keep these codes somewhere safe. Each works once if you lose your phone. They are not shown again." %}</div>
+    <ul class="list-unstyled">
+        {% for code in codes %}
+            <li>
+                <samp>{{ code }}</samp>
+            </li>
+        {% endfor %}
+    </ul>
+    <a href="{% url 'nesture:two-factor' %}" class="btn btn-primary">{% trans "Done" %}</a>
+{% endblock %}

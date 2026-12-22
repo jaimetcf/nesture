@@ -1,0 +1,9 @@
+{% extends "error/base.html" %}
+{% load i18n %}
+{% block title %}
+    429 {% trans "Too Many Requests" %}
+{% endblock %}
+{% block content %}
+    <h1>{% trans "Too many attempts" %}</h1>
+    <p>{% trans "Please wait a while before trying again." %}</p>
+{% endblock %}

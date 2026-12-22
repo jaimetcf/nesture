@@ -1,0 +1,13 @@
+{% extends "nesture/page.html" %}
+{% load i18n %}
+{% block title %}
+    {% trans "Confirm new email" %}
+{% endblock %}
+{% block content %}
+    <h1>{% trans "Confirm new email" %}</h1>
+    <p>{% blocktrans %}Use {{ new }} for your account?{% endblocktrans %}</p>
+    <form method="post">
+        {% csrf_token %}
+        <button class="btn btn-primary">{% trans "Confirm" %}</button>
+    </form>
+{% endblock %}

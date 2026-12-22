@@ -66,6 +66,42 @@ Each entry must contain both the scheme (http, https) and fully-qualified domain
 - [`ALLOWED_HOSTS`](#allowed_hosts)
 - [`SECURE_PROXY_SSL_HEADER`](#secure_proxy_ssl_header)
 
+## `CLIENT_IP_HEADER`
+
+_Default:_ `REMOTE_ADDR`
+
+Where the address of the visitor is read from. Login lockout (django-axes) and
+the rate limits count attempts per address, so behind a reverse proxy or a
+platform such as Vercel this must be the header the proxy sets, for example
+`HTTP_X_FORWARDED_FOR`. Left at the default behind a proxy, every visitor
+looks like the proxy and shares one limit.
+
+**Behind Vercel this has not been confirmed against a real deployment yet**;
+that is checked when the app is deployed (step 9 of the plan).
+
+**See also**
+
+- [`TRUSTED_PROXY_COUNT`](#trusted_proxy_count)
+
+## `HOSTED_PRODUCT`
+
+_Default:_ `False`
+
+Turns on the settings of the hosted, multi-family product: sign-up is open
+(`SIGNUP_ENABLED`), and `REVERSE_PROXY_AUTH` and `ENABLE_HOME_ASSISTANT_SUPPORT`
+are forced off because they trust headers that anyone could send to a public
+site. Django's system check refuses to start if one of them, the default admin
+account (`CREATE_DEFAULT_ADMIN`) or a missing `REQUIRE_2FA_FOR_STAFF` is
+configured together with `HOSTED_PRODUCT`.
+
+## `REQUIRE_2FA_FOR_STAFF`
+
+_Default:_ `True` (off in the development, test and CI settings)
+
+Staff and superusers can see every household's data in the admin. When this
+is on, they are sent to the two-factor setup page until they have set it up,
+and cannot turn it off.
+
 ## `PROXY_HEADER`
 
 _Default:_ `HTTP_REMOTE_USER`
@@ -97,6 +133,25 @@ ensure the headers are not forwarded from sources other than your proxy.
 **See also**
 
 - [`PROXY_HEADER`](#proxy_header)
+
+## `SIGNUP_ENABLED`
+
+_Default:_ `False` (`True` when `HOSTED_PRODUCT` is on)
+
+Offers `/signup/` on the login page. Visitors enter their name, email and a
+household name, and are emailed a link; opening it lets them choose a
+password, which creates the account and a household they own. No account
+exists before the link is opened, so nobody can claim an address that is not
+theirs. Email must be [configured](email.md).
+
+## `TRUSTED_PROXY_COUNT`
+
+_Default:_ `1`
+
+With a `CLIENT_IP_HEADER` such as `HTTP_X_FORWARDED_FOR`, how many proxies you
+control sit in front of the application. The address is counted that many
+entries from the right, because the left side of the header is written by the
+visitor and can be forged.
 
 ## `SECRET_KEY`
 

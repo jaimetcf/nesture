@@ -20,4 +20,6 @@ class NestureConfig(AppConfig):
     version_string = VERSION
 
     def ready(self):
+        from . import checks  # noqa: F401  (registers the system checks)
+
         post_migrate.connect(create_read_only_group, sender=self)

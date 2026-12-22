@@ -1,0 +1,76 @@
+{% extends "nesture/page.html" %}
+{% load i18n widget_tweaks %}
+{% block title %}
+    {% trans "Household members" %}
+{% endblock %}
+{% block breadcrumbs %}
+    <li class="breadcrumb-item">{% trans "Household" %}</li>
+    <li class="breadcrumb-item active">{% trans "Members" %}</li>
+{% endblock %}
+{% block content %}
+    <h1>{% trans "Household members" %}</h1>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>{% trans "Name" %}</th>
+                <th>{% trans "Email" %}</th>
+                <th>{% trans "Role" %}</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for m in members %}
+                <tr>
+                    <td>{{ m.user.get_full_name|default:m.user.get_username }}</td>
+                    <td>{{ m.user.email }}</td>
+                    <td>
+                        <form method="post"
+                              action="{% url 'nesture:member-role' m.pk %}"
+                              class="d-flex gap-2">
+                            {% csrf_token %}
+                            <select name="role" class="form-select form-select-sm">
+                                {% for value, label in roles %}
+                                    <option value="{{ value }}"
+                                            {% if value == m.role %}selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                            <button class="btn btn-sm btn-outline-primary">{% trans "Change" %}</button>
+                        </form>
+                    </td>
+                    <td>
+                        <form method="post" action="{% url 'nesture:member-remove' m.pk %}">
+                            {% csrf_token %}
+                            <button class="btn btn-sm btn-danger">{% trans "Remove" %}</button>
+                        </form>
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% if invitations %}
+        <h2 class="h4">{% trans "Pending invitations" %}</h2>
+        <table class="table">
+            <tbody>
+                {% for i in invitations %}
+                    <tr>
+                        <td>{{ i.email }}</td>
+                        <td>{{ i.get_role_display }}</td>
+                        <td>{% trans "Expires" %} {{ i.expires|date:"SHORT_DATE_FORMAT" }}</td>
+                        <td class="d-flex gap-2">
+                            <form method="post" action="{% url 'nesture:invitation-resend' i.pk %}">
+                                {% csrf_token %}
+                                <button class="btn btn-sm btn-outline-primary">{% trans "Send again" %}</button>
+                            </form>
+                            <form method="post" action="{% url 'nesture:invitation-revoke' i.pk %}">
+                                {% csrf_token %}
+                                <button class="btn btn-sm btn-outline-danger">{% trans "Withdraw" %}</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+    <h2 class="h4">{% trans "Invite someone" %}</h2>
+    {% include "nesture/form.html" %}
+{% endblock %}

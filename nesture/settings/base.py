@@ -79,6 +79,7 @@ MIDDLEWARE = [
     "django.contrib.messages.middleware.MessageMiddleware",
     "nesture.middleware.AccessExpiry",
     "nesture.middleware.ActiveHousehold",
+    "nesture.middleware.StaffTwoFactor",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "axes.middleware.AxesMiddleware",
 ]
@@ -146,6 +147,8 @@ WSGI_APPLICATION = "nesture.wsgi.application"
 AUTHENTICATION_BACKENDS = [
     "axes.backends.AxesBackend",
     "django.contrib.auth.backends.ModelBackend",
+    # What a user may do in a household comes from their role there.
+    "nesture.permissions.HouseholdRoleBackend",
 ]
 
 LOGIN_REDIRECT_URL = "nesture:root-router"
@@ -154,7 +157,30 @@ LOGIN_URL = "nesture:login"
 
 LOGOUT_REDIRECT_URL = "nesture:login"
 
-REVERSE_PROXY_AUTH = bool(strtobool(os.environ.get("REVERSE_PROXY_AUTH") or "False"))
+# The hosted product (many families on one installation) as opposed to a
+# household running its own copy. It switches off the things that only make
+# sense for a self-hosted install and requires the safeguards that only matter
+# for a public one. `manage.py check` fails if the settings contradict it.
+HOSTED_PRODUCT = bool(strtobool(os.environ.get("HOSTED_PRODUCT") or "False"))
+
+# Whether anyone can create an account and a household. Always on in the
+# hosted product; off by default elsewhere, so a family's own server does not
+# let strangers register.
+SIGNUP_ENABLED = HOSTED_PRODUCT or bool(
+    strtobool(os.environ.get("SIGNUP_ENABLED") or "False")
+)
+
+# Create the `admin` / `admin` account when migrating a database that has no
+# superuser. Only for local development and tests, which turn it on.
+CREATE_DEFAULT_ADMIN = False
+
+# Staff accounts (who reach every household's data through the admin area) must
+# use two-factor login. Local development and tests turn this off.
+REQUIRE_2FA_FOR_STAFF = True
+
+REVERSE_PROXY_AUTH = not HOSTED_PRODUCT and bool(
+    strtobool(os.environ.get("REVERSE_PROXY_AUTH") or "False")
+)
 
 # Use remote user middleware when reverse proxy auth is enabled.
 if REVERSE_PROXY_AUTH:
@@ -375,9 +401,33 @@ AXES_COOLOFF_TIME = 1
 
 AXES_FAILURE_LIMIT = 5
 
-# `None` makes Axes use the default precedence order set by django-ipware.
-# See: https://github.com/un33k/django-ipware#precedence-order
-AXES_IPWARE_META_PRECEDENCE_ORDER = None
+# Axes and the rate limits use the same idea of "the client's address", which
+# knows about a trusted proxy (see CLIENT_IP_HEADER below).
+AXES_CLIENT_IP_CALLABLE = "nesture.net.client_ip"
+
+# Where the client's address is found. REMOTE_ADDR is right when the server
+# faces the internet directly. Behind a proxy (Vercel, a load balancer) it is
+# the proxy's address, so name the header the proxy sets instead, for example
+# HTTP_X_FORWARDED_FOR, and say how many proxies of yours append to it. A
+# header the client can write is never trusted on its own.
+CLIENT_IP_HEADER = os.environ.get("CLIENT_IP_HEADER") or "REMOTE_ADDR"
+TRUSTED_PROXY_COUNT = int(os.environ.get("TRUSTED_PROXY_COUNT") or 1)
+
+# Rate limits as (attempts, seconds), per client address unless noted.
+RATE_LIMITS = {
+    "signup": (5, 3600),
+    "signup-email": (3, 3600),
+    "verify": (20, 3600),
+    "resend": (5, 3600),
+    "password-reset": (5, 3600),
+    "password-reset-email": (3, 3600),
+    "invite": (30, 86400),
+    "invite-accept": (20, 3600),
+    "email-change": (5, 3600),
+    "two-factor": (5, 600),
+    "api-token-failure": (20, 600),
+    "account-delete": (5, 3600),
+}
 
 AXES_LOCKOUT_TEMPLATE = "error/lockout.html"
 
@@ -405,6 +455,6 @@ NESTURE = {
 
 # Home assistant specific configuration
 
-ENABLE_HOME_ASSISTANT_SUPPORT = bool(
+ENABLE_HOME_ASSISTANT_SUPPORT = not HOSTED_PRODUCT and bool(
     strtobool(os.environ.get("ENABLE_HOME_ASSISTANT_SUPPORT") or "False")
 )

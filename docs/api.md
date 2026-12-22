@@ -47,6 +47,15 @@ an API request, set the request `Authorization` header to `Token <user-key>`. E.
 If no `Authorization` header set, or the key is not valid the API will return
 `403 Forbidden` with additional details in the response body.
 
+### Tokens
+
+Users make as many named tokens as they need on **API tokens** in the user
+menu (`/user/tokens/`). A token is shown once, when it is made; only a hash is
+kept. Tokens start with `nst_`, are sent as `Authorization: Token <token>`, and
+can be revoked one at a time; the list shows when each was last used. The
+single default key every user has keeps working and is listed there as well.
+Sending too many wrong tokens from one address gets a 429 response for a while.
+
 ## Households
 
 All data belongs to a household, and a request only ever sees the data of one

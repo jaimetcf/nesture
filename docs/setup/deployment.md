@@ -1,7 +1,19 @@
 # Deployment
 
-The default username and password for Nesture is `admin`/`admin`. For any
-deployment, **log in and change the default password immediately**.
+Nesture no longer creates a default `admin`/`admin` account, except in the
+development, test and CI settings (`CREATE_DEFAULT_ADMIN`). On any other
+deployment, create the first account from the command line after migrating:
+
+    python manage.py createuser --username you@example.com --email you@example.com --household "Our family"
+
+(`--help` lists the options, including `--is-staff`.) If you upgrade an
+installation that relied on the default account, it keeps working; only new
+databases are affected.
+
+When `HOSTED_PRODUCT` is on, people create their own accounts at `/signup/`,
+reverse proxy authentication and Home Assistant support are forced off, and
+staff accounts must use two-factor login. See
+[Security](../configuration/security.md).
 
 Many of Nesture's configuration settings can be controlled using environment
 variables - see [Configuration](../configuration/intro.md) for detailed information.
